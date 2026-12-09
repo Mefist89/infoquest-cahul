@@ -87,23 +87,23 @@ test.describe("публичный путь пользователя", () => {
     await expect(scrollToTop).toHaveCount(0);
   });
 
-  test("русская главная ведёт на отдельную страницу входа", async ({ page }) => {
+  test("русская главная ведёт сразу в первый кейс без входа", async ({ page }) => {
     await page.goto("/ru");
 
     await expect(page.getByRole("heading", { level: 1, name: "InfoQuest" })).toBeVisible();
     const start = page.getByRole("link", { name: "Начать расследование" });
-    await expect(start).toHaveAttribute("href", "/ru/login");
+    await expect(start).toHaveAttribute("href", "/ru/modules/operator-call");
     await start.click();
 
-    await expect(page).toHaveURL(/\/ru\/login$/u);
-    await expect(page.getByRole("button", { name: "Продолжить с Google" })).toBeVisible();
+    await expect(page).toHaveURL(/\/ru\/modules\/operator-call$/u);
+    await expect(page.getByTestId("stage-nav-1")).toBeEnabled();
   });
 
   test("румынская версия и юридические страницы открываются", async ({ page }) => {
     await page.goto("/ro");
 
     await expect(page.getByRole("heading", { level: 1, name: "InfoQuest" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Începe investigația" })).toHaveAttribute("href", "/ro/login");
+    await expect(page.getByRole("link", { name: "Începe investigația" })).toHaveAttribute("href", "/ro/modules/operator-call");
 
     await page.goto("/ro/privacy");
     await expect(page.getByRole("heading", { level: 1, name: "Politica de confidențialitate" })).toBeVisible();

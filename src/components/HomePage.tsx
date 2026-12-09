@@ -330,7 +330,7 @@ export default function HomePage() {
             <div className="mx-auto mt-7 flex w-fit max-w-full flex-col items-center gap-2 lg:mx-0">
               <div className="flex flex-wrap items-center justify-center gap-3 sm:flex-nowrap">
                 <Link
-                  href={headerProgress.isAuthenticated ? `/${lang}/profile` : `/${lang}/login`}
+                  href={headerProgress.isAuthenticated ? `/${lang}/profile` : `/${lang}/modules/operator-call`}
                   className="focus-ring group inline-flex min-h-12 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl bg-neon px-5 text-sm font-extrabold text-primary-foreground shadow-[0_0_28px_color-mix(in_oklab,var(--neon)_38%,transparent)] transition hover:-translate-y-0.5 hover:shadow-[0_0_38px_color-mix(in_oklab,var(--neon)_55%,transparent)]"
                 >
                   {t.startInvestigation}
