@@ -1,0 +1,134 @@
+{
+  "frames": {
+    "idle-01": {
+      "frame": {
+        "x": 169,
+        "y": 15,
+        "w": 164,
+        "h": 483
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 238,
+        "y": 117,
+        "w": 164,
+        "h": 483
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-02": {
+      "frame": {
+        "x": 681,
+        "y": 15,
+        "w": 164,
+        "h": 483
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 238,
+        "y": 117,
+        "w": 164,
+        "h": 483
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-03": {
+      "frame": {
+        "x": 1193,
+        "y": 15,
+        "w": 164,
+        "h": 483
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 238,
+        "y": 117,
+        "w": 164,
+        "h": 483
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-04": {
+      "frame": {
+        "x": 169,
+        "y": 527,
+        "w": 164,
+        "h": 483
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 238,
+        "y": 117,
+        "w": 164,
+        "h": 483
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-05": {
+      "frame": {
+        "x": 681,
+        "y": 527,
+        "w": 164,
+        "h": 483
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 238,
+        "y": 117,
+        "w": 164,
+        "h": 483
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-06": {
+      "frame": {
+        "x": 1193,
+        "y": 527,
+        "w": 164,
+        "h": 483
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 238,
+        "y": 117,
+        "w": 164,
+        "h": 483
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    }
+  },
+  "meta": {
+    "app": "Escape Lab / image_gen",
+    "image": "team-woman-purple-platformer-v1.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

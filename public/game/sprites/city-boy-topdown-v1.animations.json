@@ -1,0 +1,63 @@
+{
+  "textureKey": "city-boy-topdown-v1",
+  "logicalFrameSize": 256,
+  "feetOrigin": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "recommendedDisplayHeight": 64,
+  "directions": {
+    "down": {
+      "idle": "down-idle",
+      "walk": [
+        "down-walk-01",
+        "down-walk-02",
+        "down-walk-03",
+        "down-walk-04",
+        "down-walk-05",
+        "down-walk-06"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "left": {
+      "idle": "left-idle",
+      "walk": [
+        "left-walk-01",
+        "left-walk-02",
+        "left-walk-03",
+        "left-walk-04",
+        "left-walk-05",
+        "left-walk-06"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "right": {
+      "idle": "right-idle",
+      "walk": [
+        "right-walk-01",
+        "right-walk-02",
+        "right-walk-03",
+        "right-walk-04",
+        "right-walk-05",
+        "right-walk-06"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "up": {
+      "idle": "up-idle",
+      "walk": [
+        "up-walk-01",
+        "up-walk-02",
+        "up-walk-03",
+        "up-walk-04",
+        "up-walk-05",
+        "up-walk-06"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    }
+  }
+}

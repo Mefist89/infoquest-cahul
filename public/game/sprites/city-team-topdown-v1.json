@@ -1,0 +1,33 @@
+{
+  "logicalFrameSize": 640,
+  "feetOrigin": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "characters": {
+    "schoolgirl": {
+      "textureKey": "city-schoolgirl-topdown-v1",
+      "imageUrl": "/game/sprites/city-schoolgirl-topdown-v1.png",
+      "atlasUrl": "/game/sprites/city-schoolgirl-topdown-v1.json",
+      "displaySize": 72
+    },
+    "woman-navy": {
+      "textureKey": "city-woman-navy-topdown-v1",
+      "imageUrl": "/game/sprites/city-woman-navy-topdown-v1.png",
+      "atlasUrl": "/game/sprites/city-woman-navy-topdown-v1.json",
+      "displaySize": 82
+    },
+    "woman-purple": {
+      "textureKey": "city-woman-purple-topdown-v1",
+      "imageUrl": "/game/sprites/city-woman-purple-topdown-v1.png",
+      "atlasUrl": "/game/sprites/city-woman-purple-topdown-v1.json",
+      "displaySize": 86
+    },
+    "man-green": {
+      "textureKey": "city-man-green-topdown-v1",
+      "imageUrl": "/game/sprites/city-man-green-topdown-v1.png",
+      "atlasUrl": "/game/sprites/city-man-green-topdown-v1.json",
+      "displaySize": 86
+    }
+  }
+}

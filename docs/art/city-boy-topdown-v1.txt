@@ -1,0 +1,21 @@
+Generator: built-in image_gen
+Reference: extracted blue-hoodie schoolboy approved in this chat.
+Output: public/game/sprites/city-boy-topdown-v1.png
+Layout: 4 rows (down, left, right, up); 7 columns (idle, walk 01-06).
+The atlas JSON compensates for uneven generated spacing and aligns each frame to a common 256x256 canvas, feet at y=240.
+Animation manifest: idle and six walking frames per direction; suggested walk rate 8 fps.
+Integrated into the Escape Lab CityScene with four directional walk loops and idle poses, a 64px logical display size, and a circular footprint at the feet. Browser checks covered all four directions, stopping, star collection, mission entry and return to the city; no console warnings or errors were observed. npm run check passed.
+
+Final prompt:
+Use case: stylized-concept.
+Asset type: production 2D city-game character sprite sheet, transparent PNG.
+Input image: identity and clothing reference ONLY, the boy in the blue hoodie. Reinterpret him as a small clean hand-drawn cartoon game sprite. Preserve short spiky black hair, warm tan skin, friendly youthful face, royal-blue hoodie with pale drawstrings, navy trousers, blue-and-white sneakers, blue backpack with dark straps. Free hands down by the body, never crossed arms. Slightly larger head and simplified details for legibility at 48–64 screen pixels tall, approximately 3.5 heads tall; consistent dark outlines, restrained cel shading, no glow.
+Create exactly TWENTY-EIGHT full-body sprites in a strict uniform grid of SEVEN columns and FOUR rows. Wide landscape canvas, desired 1792x1024, equal square cells of 256x256. No labels, no text, no grid lines. Each sprite centered in its own cell, feet aligned to the same baseline within the cell, uniform body scale, all hair/feet/backpack fully contained with generous transparent margins.
+Camera: fixed orthographic top-down three-quarter city-game perspective looking downward at about 40 degrees. See the tops of the head and shoulders as well as the whole body, a foreshortened figure viewed from above. The same camera elevation in EVERY cell. This is NOT a side-scrolling profile turnaround.
+Row 1 (top): facing and moving DOWN, toward the bottom of the image, front of face visible.
+Row 2: facing and moving LEFT, toward the left of the image.
+Row 3: facing and moving RIGHT, toward the right of the image.
+Row 4 (bottom): facing and moving UP, away from the viewer, back of head and full blue backpack visible; absolutely NO face/eyes in this row.
+Column 1 of EACH row: neutral stationary idle pose, feet together, relaxed arms at sides.
+Columns 2 through 7 of EACH row: six DISTINCT consecutive frames of one seamless natural WALK cycle in place for THAT row's direction: left foot forward contact, passing, right foot approaching contact, right foot forward contact, passing, left foot approaching contact. Arms swing opposite legs, gentle backpack bob. Actual alternating leg/arm movement; do not duplicate idle poses. Keep the body center anchored with only subtle natural vertical bob. No motion trails or arrows.
+All 28 sprites must depict the SAME boy with exactly consistent proportions, hairstyle, outfit, palette, lighting and viewpoint. Single character per cell, no missing cells, no additional rows or columns. Genuinely transparent alpha background around and between EVERY sprite, no filled backdrop or checkerboard drawing, no cast shadows or floor, no props, no border, no watermark.

@@ -1,0 +1,134 @@
+{
+  "frames": {
+    "idle-01": {
+      "frame": {
+        "x": 168,
+        "y": 20,
+        "w": 161,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 239,
+        "y": 127,
+        "w": 161,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-02": {
+      "frame": {
+        "x": 680,
+        "y": 20,
+        "w": 161,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 239,
+        "y": 127,
+        "w": 161,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-03": {
+      "frame": {
+        "x": 1192,
+        "y": 20,
+        "w": 161,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 239,
+        "y": 127,
+        "w": 161,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-04": {
+      "frame": {
+        "x": 168,
+        "y": 532,
+        "w": 161,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 239,
+        "y": 127,
+        "w": 161,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-05": {
+      "frame": {
+        "x": 680,
+        "y": 532,
+        "w": 161,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 239,
+        "y": 127,
+        "w": 161,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-06": {
+      "frame": {
+        "x": 1192,
+        "y": 532,
+        "w": 161,
+        "h": 473
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 239,
+        "y": 127,
+        "w": 161,
+        "h": 473
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    }
+  },
+  "meta": {
+    "app": "Escape Lab / image_gen",
+    "image": "team-woman-navy-platformer-v1.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

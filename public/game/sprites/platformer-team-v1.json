@@ -1,0 +1,49 @@
+{
+  "logicalFrameSize": 640,
+  "feetOrigin": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "idle": {
+    "frames": [
+      "idle-01",
+      "idle-02",
+      "idle-03",
+      "idle-04",
+      "idle-05",
+      "idle-06"
+    ],
+    "frameRate": 6,
+    "repeat": -1
+  },
+  "characters": {
+    "schoolgirl": {
+      "textureKey": "team-schoolgirl-platformer-v1",
+      "imageUrl": "/game/sprites/team-schoolgirl-platformer-v1.png",
+      "atlasUrl": "/game/sprites/team-schoolgirl-platformer-v1.json",
+      "displaySize": 64,
+      "visibleHeight": 46.3
+    },
+    "woman-navy": {
+      "textureKey": "team-woman-navy-platformer-v1",
+      "imageUrl": "/game/sprites/team-woman-navy-platformer-v1.png",
+      "atlasUrl": "/game/sprites/team-woman-navy-platformer-v1.json",
+      "displaySize": 84,
+      "visibleHeight": 62.08
+    },
+    "woman-purple": {
+      "textureKey": "team-woman-purple-platformer-v1",
+      "imageUrl": "/game/sprites/team-woman-purple-platformer-v1.png",
+      "atlasUrl": "/game/sprites/team-woman-purple-platformer-v1.json",
+      "displaySize": 84,
+      "visibleHeight": 63.39
+    },
+    "man-green": {
+      "textureKey": "team-man-green-platformer-v1",
+      "imageUrl": "/game/sprites/team-man-green-platformer-v1.png",
+      "atlasUrl": "/game/sprites/team-man-green-platformer-v1.json",
+      "displaySize": 86,
+      "visibleHeight": 65.98
+    }
+  }
+}

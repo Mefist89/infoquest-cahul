@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 
+import playerAnimations from "../../../../../public/game/sprites/city-boy-platformer-v1.animations.json";
+import teamSprites from "../../../../../public/game/sprites/platformer-team-v1.json";
 import { playSound } from "@/features/sound/play-sound";
 import type { MissionId } from "../city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "../escape-lab-copy";
@@ -60,6 +62,16 @@ const DOUBLE_JUMP_V = -525;
 const SPRING_V = -770;
 const STOMP_BOUNCE_V = -440;
 
+type PlayerAnimation = keyof typeof playerAnimations.animations;
+type JumpAnimation = "jump" | "double-jump";
+type PlatformerCharacter = keyof typeof teamSprites.characters;
+
+const MISSION_CHARACTERS: Partial<Record<MissionId, PlatformerCharacter>> = {
+  1: "woman-purple",
+  2: "man-green",
+  3: "woman-navy",
+};
+
 function hexNum(hex: string): number {
   return Number.parseInt(hex.replace("#", ""), 16);
 }
@@ -67,7 +79,9 @@ function hexNum(hex: string): number {
 export class PlatformerScene extends Phaser.Scene {
   private bridge: PlatformerBridge;
   private level: PlatformerLevel;
-  private player!: Phaser.Physics.Arcade.Image;
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private airborneAnimation: JumpAnimation = "jump";
+  private hurtAnimationTime = 0;
   private checkpointFlag!: Phaser.GameObjects.Image;
   private npcBadgeBg!: Phaser.GameObjects.Rectangle;
   private npcBadgeTxt!: Phaser.GameObjects.Text;
@@ -98,6 +112,7 @@ export class PlatformerScene extends Phaser.Scene {
   private bots: BotEntry[] = [];
   private lasers: LaserEntry[] = [];
   private clues: ClueEntry[] = [];
+  private teamCharacters: Phaser.GameObjects.Sprite[] = [];
   private collectedIds = new Set<string>();
   private ready = false;
 
@@ -106,6 +121,21 @@ export class PlatformerScene extends Phaser.Scene {
     this.bridge = bridge;
     this.level = PLATFORMER_LEVELS[bridge.missionId];
     this.respawn = { ...this.level.spawn };
+  }
+
+  preload() {
+    this.load.atlas(
+      playerAnimations.textureKey,
+      "/game/sprites/city-boy-platformer-v1.png",
+      "/game/sprites/city-boy-platformer-v1.json",
+    );
+    const characters: PlatformerCharacter[] = ["schoolgirl"];
+    const mentor = MISSION_CHARACTERS[this.bridge.missionId];
+    if (mentor) characters.push(mentor);
+    for (const character of characters) {
+      const asset = teamSprites.characters[character];
+      this.load.atlas(asset.textureKey, asset.imageUrl, asset.atlasUrl);
+    }
   }
 
   create() {
@@ -132,6 +162,15 @@ export class PlatformerScene extends Phaser.Scene {
       const zone = this.add.rectangle(p.x + p.w / 2, p.y + p.h / 2, p.w, p.h, 0x000000, 0);
       this.physics.add.existing(zone, true);
       staticPlatforms.add(zone);
+    }
+
+    // A schoolmate on the safe starting floor in every mission.
+    const startingFloor = lv.platforms.find((p) =>
+      p.style === "floor" && lv.spawn.x >= p.x && lv.spawn.x <= p.x + p.w,
+    );
+    if (startingFloor) {
+      const x = Math.min(lv.spawn.x + 78, startingFloor.x + startingFloor.w - 24);
+      this.addTeamCharacter("schoolgirl", x, startingFloor.y);
     }
 
     // 3. Moving Lift Platforms
@@ -229,15 +268,23 @@ export class PlatformerScene extends Phaser.Scene {
     // 9. Target NPC at the right end of the level
     const nx = lv.npc.x;
     const ny = lv.npc.y;
+    const mentor = MISSION_CHARACTERS[lv.missionId];
+    const npcFeetY = ny + 52;
+    const npcHeight = mentor ? teamSprites.characters[mentor].visibleHeight : 52;
+    const badgeY = npcFeetY - npcHeight - 20;
     this.add.ellipse(nx, ny + 50, 64, 16, hexNum(lv.npc.accent), 0.25).setDepth(9);
-    this.add.image(nx, ny + 26, `npc-side-${lv.missionId}`).setDepth(17);
+    if (mentor) {
+      this.addTeamCharacter(mentor, nx, npcFeetY);
+    } else {
+      this.add.image(nx, ny + 26, `npc-side-${lv.missionId}`).setDepth(17);
+    }
 
     this.npcBadgeBg = this.add
-      .rectangle(nx, ny - 20, 56, 24, 0xfacc15, 1)
+      .rectangle(nx, badgeY, 56, 24, 0xfacc15, 1)
       .setStrokeStyle(2, 0x0f172a, 1)
       .setDepth(25);
     this.npcBadgeTxt = this.add
-      .text(nx, ny - 20, "0/3 🔍", {
+      .text(nx, badgeY, "0/3 🔍", {
         fontFamily: "system-ui, sans-serif",
         fontSize: "13px",
         fontStyle: "900",
@@ -247,7 +294,7 @@ export class PlatformerScene extends Phaser.Scene {
       .setDepth(26);
 
     this.add
-      .text(nx, ny - 44, this.bridge.locale === "ro" ? lv.npc.nameRo : lv.npc.nameRu, {
+      .text(nx, badgeY - 24, this.bridge.locale === "ro" ? lv.npc.nameRo : lv.npc.nameRu, {
         fontFamily: "system-ui, sans-serif",
         fontSize: "13px",
         fontStyle: "900",
@@ -260,19 +307,38 @@ export class PlatformerScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: [this.npcBadgeBg, this.npcBadgeTxt],
-      y: ny - 26,
+      y: badgeY - 6,
       duration: 850,
       yoyo: true,
       repeat: -1,
       ease: "Sine.easeInOut",
     });
 
-    // 10. Player Detective (Arcade Physics)
-    this.player = this.physics.add.image(lv.spawn.x, lv.spawn.y, "detective-side");
+    // 10. Animated side-view boy. All source frames face right; flipX handles left.
+    for (const [state, animation] of Object.entries(playerAnimations.animations)) {
+      const key = `${playerAnimations.textureKey}-${state}`;
+      if (!this.anims.exists(key)) {
+        this.anims.create({
+          key,
+          frames: animation.frames.map((frame) => ({ key: playerAnimations.textureKey, frame })),
+          frameRate: animation.frameRate,
+          repeat: animation.repeat,
+        });
+      }
+    }
+    this.player = this.physics.add.sprite(
+      lv.spawn.x,
+      lv.spawn.y,
+      playerAnimations.textureKey,
+      playerAnimations.animations.idle.frames[0],
+    );
+    this.player.setDisplaySize(playerAnimations.displaySize, playerAnimations.displaySize);
     this.player.setDepth(22);
-    this.player.setBodySize(24, 38);
-    this.player.setOffset(5, 3);
+    // Unscaled atlas coordinates preserve the original 24x38 world-pixel body.
+    this.player.setBodySize(playerAnimations.body.width, playerAnimations.body.height, false);
+    this.player.setOffset(playerAnimations.body.offsetX, playerAnimations.body.offsetY);
     this.player.setCollideWorldBounds(false);
+    this.playPlayerAnimation("idle");
 
     // Golden Clue Radar Arrow (activated on Hint or early NPC visit)
     this.radarArrow = this.add
@@ -289,6 +355,7 @@ export class PlatformerScene extends Phaser.Scene {
       if (body.velocity.y < 0) return;
       body.setVelocityY(SPRING_V);
       this.jumpsLeft = 1;
+      this.startJumpAnimation("jump");
       playSound("correct");
       const sp = spObj as Phaser.Physics.Arcade.Image;
       this.tweens.add({ targets: sp, scaleY: 0.55, duration: 90, yoyo: true });
@@ -310,6 +377,7 @@ export class PlatformerScene extends Phaser.Scene {
         this.bots = this.bots.filter((b) => b.sprite !== botSpr);
         body.setVelocityY(STOMP_BOUNCE_V);
         this.jumpsLeft = 1;
+        this.startJumpAnimation("jump");
         playSound("correct");
         this.cameras.main.shake(120, 0.005);
         this.spawnSparks(bx, by, 0xf43f5e, 16);
@@ -362,6 +430,27 @@ export class PlatformerScene extends Phaser.Scene {
     if (!this.cameras?.main) return;
     const zoom = Math.max(0.55, this.scale.height / this.level.worldH);
     this.cameras.main.setZoom(zoom);
+  }
+
+  private addTeamCharacter(character: PlatformerCharacter, x: number, feetY: number) {
+    const asset = teamSprites.characters[character];
+    const idleKey = `${asset.textureKey}-idle`;
+    if (!this.anims.exists(idleKey)) {
+      this.anims.create({
+        key: idleKey,
+        frames: teamSprites.idle.frames.map((frame) => ({ key: asset.textureKey, frame })),
+        frameRate: teamSprites.idle.frameRate,
+        repeat: teamSprites.idle.repeat,
+      });
+    }
+    const sprite = this.add.sprite(x, feetY, asset.textureKey, teamSprites.idle.frames[0])
+      .setOrigin(teamSprites.feetOrigin.x, teamSprites.feetOrigin.y)
+      .setDisplaySize(asset.displaySize, asset.displaySize)
+      .setDepth(17)
+      .setFlipX(true)
+      .play(idleKey);
+    this.teamCharacters.push(sprite);
+    return sprite;
   }
 
   private drawBackground(lv: PlatformerLevel) {
@@ -451,18 +540,57 @@ export class PlatformerScene extends Phaser.Scene {
       body.setVelocity(this.player.flipX ? 190 : -190, -340);
     }
 
+    this.hurtAnimationTime = playerAnimations.animations.hurt.frames.length
+      / playerAnimations.animations.hurt.frameRate;
+    this.playPlayerAnimation("hurt", true);
     this.invuln = 1.25;
     this.bridge.onHeartsChange(this.hearts);
+  }
+
+  private playPlayerAnimation(state: PlayerAnimation, restart = false) {
+    const key = `${playerAnimations.textureKey}-${state}`;
+    // Keep a completed jump/hurt on its last frame instead of restarting it every tick.
+    if (restart || this.player.anims.currentAnim?.key !== key) {
+      this.player.play(key);
+    }
+  }
+
+  private startJumpAnimation(state: JumpAnimation) {
+    this.airborneAnimation = state;
+    this.playPlayerAnimation(state, true);
+  }
+
+  private updatePlayerAnimation() {
+    const body = this.player.body as Phaser.Physics.Arcade.Body;
+    const grounded = (body.blocked.down || body.touching.down) && body.velocity.y >= 0;
+    let state: PlayerAnimation;
+    if (this.won) {
+      state = "idle";
+    } else if (this.hurtAnimationTime > 0) {
+      state = "hurt";
+    } else if (body.velocity.y < -20) {
+      state = this.airborneAnimation;
+    } else if (!grounded) {
+      state = "fall";
+    } else {
+      state = Math.abs(body.velocity.x) > 15 ? "run" : "idle";
+    }
+    this.playPlayerAnimation(state);
   }
 
   update(_time: number, delta: number) {
     if (!this.ready) return;
     const dt = Math.min(0.045, delta / 1000);
     this.elapsed += dt;
+    this.hurtAnimationTime = Math.max(0, this.hurtAnimationTime - dt);
 
     const lv = this.level;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const copy = escapeLabCopy[this.bridge.locale].platformer;
+
+    for (const character of this.teamCharacters) {
+      character.setFlipX(this.player.x < character.x);
+    }
 
     // 1. Update Moving Platforms & carry player when standing on one
     for (const mp of this.movingPlats) {
@@ -514,7 +642,7 @@ export class PlatformerScene extends Phaser.Scene {
       if (this.player.x < 16) this.player.x = 16;
       if (this.player.x > lv.worldW - 16) this.player.x = lv.worldW - 16;
 
-      if (body.blocked.down || body.touching.down) {
+      if ((body.blocked.down || body.touching.down) && body.velocity.y >= 0) {
         this.coyote = 0.11;
         this.jumpsLeft = 2;
       } else if (this.coyote > 0) {
@@ -528,14 +656,14 @@ export class PlatformerScene extends Phaser.Scene {
           this.coyote = 0;
           this.jumpsLeft = 1;
           this.jumpQueued = 0;
+          this.startJumpAnimation("jump");
           this.spawnSparks(this.player.x, this.player.y + 18, hexNum(lv.accent), 6);
-          this.tweens.add({ targets: this.player, scaleX: 0.88, scaleY: 1.14, duration: 90, yoyo: true });
         } else if (this.jumpsLeft > 0) {
           body.setVelocityY(DOUBLE_JUMP_V);
+          this.startJumpAnimation(this.jumpsLeft === 1 ? "double-jump" : "jump");
           this.jumpsLeft -= 1;
           this.jumpQueued = 0;
           this.spawnSparks(this.player.x, this.player.y + 18, 0xffd166, 9);
-          this.tweens.add({ targets: this.player, scaleX: 0.85, scaleY: 1.18, duration: 90, yoyo: true });
         }
       }
 
@@ -682,5 +810,6 @@ export class PlatformerScene extends Phaser.Scene {
         this.radarArrow.setVisible(false);
       }
     }
+    this.updatePlayerAnimation();
   }
 }

@@ -1,0 +1,22 @@
+Generator: built-in image_gen
+References: approved blue-hoodie boy portrait and city sprite sheet.
+Output: public/game/sprites/city-boy-platformer-v1.png
+Layout: 6 rows (idle, run, jump, double-jump, fall, hurt), 6 frames per row. All face right; left is mirrored in Phaser.
+Atlas frames use a 320px logical canvas, a common foot baseline at y=240, and a center pivot. The display size is 80px, keeping the original platformer collision body at 24x38 world pixels.
+Animated WebP files and the combined GIF are previews assembled from the source atlas. Gameplay uses the PNG atlas and animation manifest.
+Integrated into PlatformerScene: idle/run/fall loop; jump/double-jump/hurt play once and hold their final frame until the state changes. Hurt takes priority during its recovery window. Jump poses no longer stretch the physics sprite. npm run check passed (348 tests and production build). Browser checks covered loading, ordinary/double jumps, falling, loss of hearts and checkpoint respawn; the browser console contained no warnings or errors.
+
+Final prompt:
+Use case: stylized-concept.
+Asset type: a 2D side-scrolling platformer sprite animation sheet, transparent PNG.
+Reference image 1 establishes the boy's identity and clothing. Reference image 2 establishes the simplified game-character proportions and clean cartoon art style already approved for this same game. Produce the SAME schoolboy: spiky short black hair, tan skin, royal-blue hoodie with pale drawstrings, navy trousers, blue/white sneakers, a blue backpack with dark straps. Roughly 3.5 heads tall. Crisp dark outlines, readable cel shading, cheerful determined personality.
+Strict orthographic SIDE VIEW, facing screen RIGHT in every single frame. Camera at the boy's height. NOT an overhead/top-down or isometric view. Both feet and head entirely visible, no clipping. His face must point right; do not rotate him toward camera or left between frames. Left-facing gameplay will be achieved by mirroring the sprites.
+Make exactly THIRTY-SIX separate full-body frames on a square transparent canvas in a uniform SIX-column by SIX-row grid. Desired canvas 1536x1536 with square 256x256 cells. One centered boy per cell, identical scale and proportion throughout, generous clear transparent gaps; no frame overlaps. No text, no labels, no grid lines, no props, no floor, no shadows, no glow, no colored background or drawn checkerboard.
+Each row is a six-frame animation read LEFT TO RIGHT:
+ROW 1: IDLE. Six subtly distinct frames of calm breathing while standing still, relaxed arms at sides, planted feet, tiny shoulder/backpack rise and fall. Seamless loop.
+ROW 2: RUN. Six clearly different successive phases of one fast run cycle, arms pumping opposite legs, alternating leading leg, including contact, compression, passing and airborne extension. A seamless six-frame loop, not six duplicate poses.
+ROW 3: JUMP. Six poses for a normal upward jump: knees bend slightly, push off, body extends upward, knees lift, stable ascending pose, approach apex. Arms balance the body, face focused.
+ROW 4: DOUBLE JUMP. Six distinctive midair BOOST poses: knees pull up more strongly, hands lift, a compact energetic tuck, then the legs open and the body straightens into upward flight. No somersault, no spinning or facing change, no additional effects.
+ROW 5: FALL. Six frames of controlled descent, arms slightly out, knees softly bent and feet preparing for landing. Subtle variation, looping while falling.
+ROW 6: HURT. Six non-graphic frames of taking a hit and recovering: slight backward recoil while still facing right, startled expression, eyes briefly squeezed shut, arms raised protectively, then return toward a stable stance. No blood, no injury marks, no extra objects.
+Animation consistency is crucial: SAME face, hairstyle, head size, blue hoodie, backpack, lighting, line weight and palette in all 36 frames. Keep the hips horizontally centered in every cell, keep a consistent character scale, show natural changes of posture rather than changes of body proportions. Actual transparent alpha outside every sprite.

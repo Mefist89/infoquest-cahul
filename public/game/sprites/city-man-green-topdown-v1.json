@@ -1,0 +1,94 @@
+{
+  "frames": {
+    "down": {
+      "frame": {
+        "x": 227,
+        "y": 43,
+        "w": 228,
+        "h": 541
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 206,
+        "y": 59,
+        "w": 228,
+        "h": 541
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "left": {
+      "frame": {
+        "x": 795,
+        "y": 52,
+        "w": 228,
+        "h": 533
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 206,
+        "y": 67,
+        "w": 228,
+        "h": 533
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "right": {
+      "frame": {
+        "x": 238,
+        "y": 649,
+        "w": 226,
+        "h": 545
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 207,
+        "y": 55,
+        "w": 226,
+        "h": 545
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "up": {
+      "frame": {
+        "x": 804,
+        "y": 649,
+        "w": 221,
+        "h": 537
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 209,
+        "y": 63,
+        "w": 221,
+        "h": 537
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    }
+  },
+  "meta": {
+    "app": "Escape Lab / image_gen",
+    "image": "city-man-green-topdown-v1.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1261,
+      "h": 1247
+    },
+    "scale": "1"
+  }
+}

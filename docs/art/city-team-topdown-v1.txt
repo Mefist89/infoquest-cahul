@@ -1,0 +1,61 @@
+Generator: built-in image_gen
+Purpose: four directional idle city NPC sprite sheets. Camera: elevated orthographic three-quarter.
+Assets: public/game/sprites/city-{schoolgirl,woman-navy,woman-purple,man-green}-topdown-v1.png + .json atlases
+Manifest: public/game/sprites/city-team-topdown-v1.json
+Four frames each: down, left, right, up. Original generated PNGs preserved without resizing or pixel edits. Atlas metadata trims transparent gutters and aligns feet to y=600 in a 640x640 logical frame; origin (0.5, 0.9375).
+Integration: purple = Natalia, green = Officer Radu, navy = Alina; schoolgirl stands outside school. Mission boss retained. Characters face the player when nearby; idle direction is down. No walking animation is included in these stationary NPC sheets.
+Validation: npm run check passed (lint, TypeScript, 348 tests, production build). Final approach-distance adjustment also passed targeted ESLint and TypeScript. Browser checks confirmed all four characters render, nearby-facing frames switch, Alina/Natalia/Radu proximity cards open, and Natalia's mission starts and returns to the city. Browser warning/error log was empty. Screenshot: test-results/city-team-radu.jpg.
+
+Final prompts:
+
+schoolgirl
+Use case: stylized-concept.
+Asset type: production 2D city-game NPC directional sprite sheet with transparent alpha.
+Input image 1: ONLY identity, hairstyle, outfit and palette reference for this character. Input image 2: ONLY game art style, proportions, outline/cel shading, camera and sprite-sheet reference for matching the existing blue-hoodie playable boy; DO NOT draw that boy.
+Subject: schoolgirl, black bob with straight bangs, white short sleeve shirt, navy vest and tie, pleated navy skirt, navy socks, dark school shoes, royal blue backpack. Youthful school-age girl, matching boy's age, 3.5 heads tall.
+Primary request: transform this reference person into exactly FOUR small, clean, simplified cartoon game sprites in a precise TWO column by TWO row square grid. A single identical character appears once in each cell, all four are full-body stationary idle poses. Same body size, centered, soles on a consistent baseline inside each cell, generous transparent gutters, no overlaps. Preserve the person's identity and key clothes/accessories; simplify fine details for legibility at 60–72 pixels high.
+Camera: orthographic top-down three-quarter city game view, camera elevated about 40 degrees looking down. Visible crown of head and tops of shoulders, foreshortened torso and legs. Match blue boy sheet camera; all four directions share fixed elevated camera. Never use eye-level portrait proportions.
+Top-left cell: standing facing DOWN toward screen bottom; face visible.
+Top-right cell: standing facing LEFT toward screen left.
+Bottom-left cell: standing facing RIGHT toward screen right.
+Bottom-right cell: standing facing UP toward screen top, back of head and back of clothes/backpack; absolutely no face/eyes.
+All four figures entirely contained with margins, no cutoff hair/feet. Consistent bold dark outlines and restrained cel shading, polished friendly game illustration. No ground, no shadows, no glow, no motion trails, no labels or text, no grid/border, no extra characters. Real transparent alpha background around and between every figure. Exactly 2x2 sprites.
+
+woman-navy
+Use case: stylized-concept.
+Asset type: production 2D city-game NPC directional sprite sheet with transparent alpha.
+Input image 1: ONLY identity, hairstyle, outfit and palette reference for this character. Input image 2: ONLY game art style, proportions, outline/cel shading, camera and sprite-sheet reference for matching the existing blue-hoodie playable boy; DO NOT draw that boy.
+Subject: adult woman with long brown hair, fair warm skin, dark navy tailored blazer and ankle trousers, pale blue blouse, black pumps, small gold stud earrings. About 4 heads tall, clearly adult. Arms folded as in identity reference.
+Primary request: transform this reference person into exactly FOUR small, clean, simplified cartoon game sprites in a precise TWO column by TWO row square grid. A single identical character appears once in each cell, all four are full-body stationary idle poses. Same body size, centered, soles on a consistent baseline inside each cell, generous transparent gutters, no overlaps. Preserve the person's identity and key clothes/accessories; simplify fine details for legibility at 60–72 pixels high.
+Camera: orthographic top-down three-quarter city game view, camera elevated about 40 degrees looking down. Visible crown of head and tops of shoulders, foreshortened torso and legs. Match blue boy sheet camera; all four directions share fixed elevated camera. Never use eye-level portrait proportions.
+Top-left cell: standing facing DOWN toward screen bottom; face visible.
+Top-right cell: standing facing LEFT toward screen left.
+Bottom-left cell: standing facing RIGHT toward screen right.
+Bottom-right cell: standing facing UP toward screen top, back of head and back of clothes/backpack; absolutely no face/eyes.
+All four figures entirely contained with margins, no cutoff hair/feet. Consistent bold dark outlines and restrained cel shading, polished friendly game illustration. No ground, no shadows, no glow, no motion trails, no labels or text, no grid/border, no extra characters. Real transparent alpha background around and between every figure. Exactly 2x2 sprites.
+
+woman-purple
+Use case: stylized-concept.
+Asset type: production 2D city-game NPC directional sprite sheet with transparent alpha.
+Input image 1: ONLY identity, hairstyle, outfit and palette reference for this character. Input image 2: ONLY game art style, proportions, outline/cel shading, camera and sprite-sheet reference for matching the existing blue-hoodie playable boy; DO NOT draw that boy.
+Subject: adult woman with long dark brown wavy hair, medium-dark brown skin, purple blazer, pale blouse, navy trousers, dark low heel shoes, gold hoop earrings and necklace. About 4 heads tall, clearly adult. One hand on hip as in identity reference.
+Primary request: transform this reference person into exactly FOUR small, clean, simplified cartoon game sprites in a precise TWO column by TWO row square grid. A single identical character appears once in each cell, all four are full-body stationary idle poses. Same body size, centered, soles on a consistent baseline inside each cell, generous transparent gutters, no overlaps. Preserve the person's identity and key clothes/accessories; simplify fine details for legibility at 60–72 pixels high.
+Camera: orthographic top-down three-quarter city game view, camera elevated about 40 degrees looking down. Visible crown of head and tops of shoulders, foreshortened torso and legs. Match blue boy sheet camera; all four directions share fixed elevated camera. Never use eye-level portrait proportions.
+Top-left cell: standing facing DOWN toward screen bottom; face visible.
+Top-right cell: standing facing LEFT toward screen left.
+Bottom-left cell: standing facing RIGHT toward screen right.
+Bottom-right cell: standing facing UP toward screen top, back of head and back of clothes/backpack; absolutely no face/eyes.
+All four figures entirely contained with margins, no cutoff hair/feet. Consistent bold dark outlines and restrained cel shading, polished friendly game illustration. No ground, no shadows, no glow, no motion trails, no labels or text, no grid/border, no extra characters. Real transparent alpha background around and between every figure. Exactly 2x2 sprites.
+
+man-green
+Use case: stylized-concept.
+Asset type: production 2D city-game NPC directional sprite sheet with transparent alpha.
+Input image 1: ONLY identity, hairstyle, outfit and palette reference for this character. Input image 2: ONLY game art style, proportions, outline/cel shading, camera and sprite-sheet reference for matching the existing blue-hoodie playable boy; DO NOT draw that boy.
+Subject: adult man with medium-dark brown skin, short dark beard and mustache, green uniform cap with small insignia, green zip jacket with white shield chest insignia, gray undershirt, navy cargo trousers, brown work boots. About 4 heads tall, broad shoulders, clearly adult. Arms folded as in identity reference.
+Primary request: transform this reference person into exactly FOUR small, clean, simplified cartoon game sprites in a precise TWO column by TWO row square grid. A single identical character appears once in each cell, all four are full-body stationary idle poses. Same body size, centered, soles on a consistent baseline inside each cell, generous transparent gutters, no overlaps. Preserve the person's identity and key clothes/accessories; simplify fine details for legibility at 60–72 pixels high.
+Camera: orthographic top-down three-quarter city game view, camera elevated about 40 degrees looking down. Visible crown of head and tops of shoulders, foreshortened torso and legs. Match blue boy sheet camera; all four directions share fixed elevated camera. Never use eye-level portrait proportions.
+Top-left cell: standing facing DOWN toward screen bottom; face visible.
+Top-right cell: standing facing LEFT toward screen left.
+Bottom-left cell: standing facing RIGHT toward screen right.
+Bottom-right cell: standing facing UP toward screen top, back of head and back of clothes/backpack; absolutely no face/eyes.
+All four figures entirely contained with margins, no cutoff hair/feet. Consistent bold dark outlines and restrained cel shading, polished friendly game illustration. No ground, no shadows, no glow, no motion trails, no labels or text, no grid/border, no extra characters. Real transparent alpha background around and between every figure. Exactly 2x2 sprites.

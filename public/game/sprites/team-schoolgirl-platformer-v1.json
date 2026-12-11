@@ -1,0 +1,134 @@
+{
+  "frames": {
+    "idle-01": {
+      "frame": {
+        "x": 177,
+        "y": 35,
+        "w": 158,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 241,
+        "y": 137,
+        "w": 158,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-02": {
+      "frame": {
+        "x": 689,
+        "y": 35,
+        "w": 158,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 241,
+        "y": 137,
+        "w": 158,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-03": {
+      "frame": {
+        "x": 1201,
+        "y": 35,
+        "w": 158,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 241,
+        "y": 137,
+        "w": 158,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-04": {
+      "frame": {
+        "x": 177,
+        "y": 547,
+        "w": 158,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 241,
+        "y": 137,
+        "w": 158,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-05": {
+      "frame": {
+        "x": 689,
+        "y": 547,
+        "w": 158,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 241,
+        "y": 137,
+        "w": 158,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    },
+    "idle-06": {
+      "frame": {
+        "x": 1201,
+        "y": 547,
+        "w": 158,
+        "h": 463
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 241,
+        "y": 137,
+        "w": 158,
+        "h": 463
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 640
+      }
+    }
+  },
+  "meta": {
+    "app": "Escape Lab / image_gen",
+    "image": "team-schoolgirl-platformer-v1.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1536,
+      "h": 1024
+    },
+    "scale": "1"
+  }
+}

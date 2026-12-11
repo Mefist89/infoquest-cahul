@@ -1,5 +1,7 @@
 import Phaser from "phaser";
 
+import cityBoyAnimations from "../../../../../public/game/sprites/city-boy-topdown-v1.animations.json";
+import cityTeamSprites from "../../../../../public/game/sprites/city-team-topdown-v1.json";
 import { playSound } from "@/features/sound/play-sound";
 import {
   CITY_BUILDINGS,
@@ -44,10 +46,25 @@ type NpcVisualEntry = {
   nameTxt: Phaser.GameObjects.Text;
 };
 
+type CityCharacter = keyof typeof cityTeamSprites.characters;
+type CityCharacterEntry = {
+  x: number;
+  y: number;
+  sprite: Phaser.GameObjects.Image;
+};
+
+const MISSION_CHARACTERS: Partial<Record<MissionId, CityCharacter>> = {
+  1: "woman-purple",
+  2: "man-green",
+  3: "woman-navy",
+};
+
 const PLAYER_SPEED = 220;
 const NPC_INTERACT_DIST = 82;
 const FOUNTAIN_X = 630;
 const FOUNTAIN_Y = 425;
+
+type PlayerDirection = keyof typeof cityBoyAnimations.directions;
 
 function hexNum(hex: string): number {
   return Number.parseInt(hex.replace("#", ""), 16);
@@ -59,7 +76,9 @@ function clamp(v: number, min: number, max: number) {
 
 export class CityScene extends Phaser.Scene {
   private bridge: CityBridge;
-  private player!: Phaser.Physics.Arcade.Image;
+  private player!: Phaser.Physics.Arcade.Sprite;
+  private playerShadow!: Phaser.GameObjects.Ellipse;
+  private playerDirection: PlayerDirection = "down";
   private compass!: Phaser.GameObjects.Image;
   private targetRing!: Phaser.GameObjects.Arc;
   private walkTarget: { x: number; y: number } | null = null;
@@ -80,6 +99,7 @@ export class CityScene extends Phaser.Scene {
   private cars: CarSpriteEntry[] = [];
   private starSprites = new Map<string, Phaser.Physics.Arcade.Image>();
   private npcVisuals: NpcVisualEntry[] = [];
+  private cityCharacters: CityCharacterEntry[] = [];
   private buildingGraphics!: Phaser.GameObjects.Graphics;
   private buildingLabels: {
     missionId?: MissionId;
@@ -103,6 +123,17 @@ export class CityScene extends Phaser.Scene {
   constructor(bridge: CityBridge) {
     super({ key: "CityScene" });
     this.bridge = bridge;
+  }
+
+  preload() {
+    this.load.atlas(
+      cityBoyAnimations.textureKey,
+      "/game/sprites/city-boy-topdown-v1.png",
+      "/game/sprites/city-boy-topdown-v1.json",
+    );
+    for (const character of Object.values(cityTeamSprites.characters)) {
+      this.load.atlas(character.textureKey, character.imageUrl, character.atlasUrl);
+    }
   }
 
   create() {
@@ -174,8 +205,10 @@ export class CityScene extends Phaser.Scene {
       ring.setStrokeStyle(3, hexNum(npc.color), 0.85);
       ring.setDepth(15);
 
-      const sprite = this.add.image(npc.x, npc.y, `npc-top-${npc.missionId}`);
-      sprite.setDepth(20);
+      const character = MISSION_CHARACTERS[npc.missionId];
+      const sprite = character
+        ? this.addCityCharacter(character, npc.x, npc.y)
+        : this.add.image(npc.x, npc.y, `npc-top-${npc.missionId}`).setDepth(33 + npc.y / WORLD_H);
       sprite.setInteractive({ useHandCursor: true });
       sprite.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         pointer.event?.stopPropagation();
@@ -187,12 +220,13 @@ export class CityScene extends Phaser.Scene {
         }
       });
 
-      const badgeBg = this.add.rectangle(npc.x, npc.y - 32, 26, 22, 0xfacc15, 1);
+      const badgeY = npc.y - (character ? 84 : 32);
+      const badgeBg = this.add.rectangle(npc.x, badgeY, 26, 22, 0xfacc15, 1);
       badgeBg.setStrokeStyle(2, 0x0f172a, 1);
       badgeBg.setDepth(42);
 
       const badgeTxt = this.add
-        .text(npc.x, npc.y - 32, "!", {
+        .text(npc.x, badgeY, "!", {
           fontFamily: "system-ui, sans-serif",
           fontSize: "14px",
           fontStyle: "900",
@@ -215,7 +249,7 @@ export class CityScene extends Phaser.Scene {
 
       this.tweens.add({
         targets: [badgeBg, badgeTxt],
-        y: npc.y - 38,
+        y: badgeY - 6,
         duration: 850,
         yoyo: true,
         repeat: -1,
@@ -225,16 +259,40 @@ export class CityScene extends Phaser.Scene {
       this.npcVisuals.push({ npc, sprite, ring, badgeBg, badgeTxt, nameTxt });
     }
 
-    // 7. Player Detective (Arcade Physics)
-    this.player = this.physics.add.image(
+    // A schoolmate outside the school, alongside the three mission mentors.
+    this.addCityCharacter("schoolgirl", 340, 455);
+
+    // 7. Animated city boy, with a fixed ground footprint under his feet.
+    for (const [direction, animation] of Object.entries(cityBoyAnimations.directions)) {
+      const key = `city-boy-walk-${direction}`;
+      if (!this.anims.exists(key)) {
+        this.anims.create({
+          key,
+          frames: animation.walk.map((frame) => ({ key: cityBoyAnimations.textureKey, frame })),
+          frameRate: animation.frameRate,
+          repeat: animation.repeat,
+        });
+      }
+    }
+
+    this.playerShadow = this.add
+      .ellipse(this.bridge.initialPos.x, this.bridge.initialPos.y - 2, 26, 10, 0x020617, 0.4)
+      .setDepth(23);
+    this.player = this.physics.add.sprite(
       this.bridge.initialPos.x,
       this.bridge.initialPos.y,
-      "detective-top",
+      cityBoyAnimations.textureKey,
+      cityBoyAnimations.directions.down.idle,
+    );
+    this.player.setOrigin(cityBoyAnimations.feetOrigin.x, cityBoyAnimations.feetOrigin.y);
+    this.player.setDisplaySize(
+      cityBoyAnimations.recommendedDisplayHeight,
+      cityBoyAnimations.recommendedDisplayHeight,
     );
     this.player.setDepth(24);
     this.player.setCollideWorldBounds(true);
-    this.player.setCircle(14, 6, 6);
-    this.player.setRotation(-Math.PI / 2);
+    // Body coordinates are unscaled atlas pixels (256 px displayed at 64 px).
+    this.player.setCircle(48, 80, 180);
 
     // Orbiting Mission Compass Arrow
     this.compass = this.add.image(this.player.x, this.player.y - 34, "compass-arrow");
@@ -403,7 +461,8 @@ export class CityScene extends Phaser.Scene {
   public guideToNpc(missionId: MissionId) {
     const npc = MISSION_NPCS.find((n) => n.missionId === missionId);
     if (!npc || !this.ready) return;
-    const offsetY = npc.y < 400 ? 24 : -24;
+    const standOff = MISSION_CHARACTERS[missionId] ? 72 : 24;
+    const offsetY = npc.y < 400 ? standOff : -standOff;
     this.walkTarget = { x: npc.x, y: npc.y + offsetY };
     this.targetRing.setPosition(npc.x, npc.y + offsetY).setVisible(true);
     playSound("correct");
@@ -425,6 +484,36 @@ export class CityScene extends Phaser.Scene {
     playSound("correct");
     this.bridge.onPlayerMove({ x: this.player.x, y: this.player.y });
     this.bridge.onStartMission(npc.missionId);
+  }
+
+  private updatePlayerAnimation(ix: number, iy: number, moving: boolean) {
+    if (moving) {
+      this.playerDirection = Math.abs(ix) > Math.abs(iy)
+        ? (ix < 0 ? "left" : "right")
+        : (iy < 0 ? "up" : "down");
+      this.player.play(`city-boy-walk-${this.playerDirection}`, true);
+    } else {
+      const idleFrame = cityBoyAnimations.directions[this.playerDirection].idle;
+      if (this.player.anims.isPlaying || this.player.frame.name !== idleFrame) {
+        this.player.stop();
+        this.player.setFrame(idleFrame);
+      }
+    }
+    this.playerShadow.setPosition(this.player.x, this.player.y - 2);
+    // Feet determine overlap order, above the building fronts and below trees.
+    this.player.setDepth(33 + this.player.y / WORLD_H);
+  }
+
+  private addCityCharacter(character: CityCharacter, x: number, y: number) {
+    const asset = cityTeamSprites.characters[character];
+    this.add.ellipse(x, y - 2, character === "schoolgirl" ? 24 : 28, 10, 0x020617, 0.3)
+      .setDepth(16);
+    const sprite = this.add.image(x, y, asset.textureKey, "down")
+      .setOrigin(cityTeamSprites.feetOrigin.x, cityTeamSprites.feetOrigin.y)
+      .setDisplaySize(asset.displaySize, asset.displaySize)
+      .setDepth(33 + y / WORLD_H);
+    this.cityCharacters.push({ x, y, sprite });
+    return sprite;
   }
 
   private refreshVisualLabels() {
@@ -599,10 +688,10 @@ export class CityScene extends Phaser.Scene {
     const mag = Math.hypot(ix, iy);
     if (mag > 0.01) {
       this.player.setVelocity((ix / mag) * PLAYER_SPEED, (iy / mag) * PLAYER_SPEED);
-      this.player.setRotation(Math.atan2(iy, ix));
     } else {
       this.player.setVelocity(0, 0);
     }
+    this.updatePlayerAnimation(ix, iy, mag > 0.01);
 
     // 2. Move retro traffic cars along avenues
     for (const c of this.cars) {
@@ -618,6 +707,16 @@ export class CityScene extends Phaser.Scene {
     }
 
     // 3. NPC Proximity + Halo Pulse
+    for (const character of this.cityCharacters) {
+      const dx = this.player.x - character.x;
+      const dy = this.player.y - character.y;
+      const direction = Math.hypot(dx, dy) < 150
+        ? Math.abs(dx) > Math.abs(dy)
+          ? (dx < 0 ? "left" : "right")
+          : (dy < 0 ? "up" : "down")
+        : "down";
+      if (character.sprite.frame.name !== direction) character.sprite.setFrame(direction);
+    }
     let closestNpc: MissionNpc | null = null;
     let closestDist = NPC_INTERACT_DIST;
     for (const nv of this.npcVisuals) {

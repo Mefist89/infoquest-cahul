@@ -1,0 +1,85 @@
+{
+  "textureKey": "city-boy-platformer-v1",
+  "logicalFrameSize": 320,
+  "displaySize": 80,
+  "body": {
+    "width": 96,
+    "height": 152,
+    "offsetX": 112,
+    "offsetY": 88
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        "idle-01",
+        "idle-02",
+        "idle-03",
+        "idle-04",
+        "idle-05",
+        "idle-06"
+      ],
+      "frameRate": 6,
+      "repeat": -1
+    },
+    "run": {
+      "frames": [
+        "run-01",
+        "run-02",
+        "run-03",
+        "run-04",
+        "run-05",
+        "run-06"
+      ],
+      "frameRate": 12,
+      "repeat": -1
+    },
+    "jump": {
+      "frames": [
+        "jump-01",
+        "jump-02",
+        "jump-03",
+        "jump-04",
+        "jump-05",
+        "jump-06"
+      ],
+      "frameRate": 18,
+      "repeat": 0
+    },
+    "double-jump": {
+      "frames": [
+        "double-jump-01",
+        "double-jump-02",
+        "double-jump-03",
+        "double-jump-04",
+        "double-jump-05",
+        "double-jump-06"
+      ],
+      "frameRate": 18,
+      "repeat": 0
+    },
+    "fall": {
+      "frames": [
+        "fall-01",
+        "fall-02",
+        "fall-03",
+        "fall-04",
+        "fall-05",
+        "fall-06"
+      ],
+      "frameRate": 8,
+      "repeat": -1
+    },
+    "hurt": {
+      "frames": [
+        "hurt-01",
+        "hurt-02",
+        "hurt-03",
+        "hurt-04",
+        "hurt-05",
+        "hurt-06"
+      ],
+      "frameRate": 14,
+      "repeat": 0
+    }
+  }
+}
