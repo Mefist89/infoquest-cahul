@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { moduleSeo } from "@/data/seo";
 import { absoluteUrl } from "@/lib/site";
 
-const localizedPaths = ["", "/privacy", "/terms", "/patrol", ...Object.keys(moduleSeo).map(module => `/modules/${module}`)];
+const localizedPaths = ["", "/privacy", "/terms", "/about", "/patrol", ...Object.keys(moduleSeo).map(module => `/modules/${module}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = localizedPaths.flatMap((path) => (["ro", "ru"] as const).map((lang) => ({

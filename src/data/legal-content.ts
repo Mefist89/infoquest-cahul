@@ -1,7 +1,7 @@
 import { SAFETY_PHRASES } from "./safety-phrases";
 
 export type LegalLocale = "ro" | "ru";
-export type LegalKind = "privacy" | "terms";
+export type LegalKind = "privacy" | "terms" | "about";
 
 export type LegalSection = {
   title: string;
@@ -218,6 +218,29 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
       notice:
         "Acești termeni sunt adaptați versiunii MVP actuale și ar trebui revizuiți juridic înainte de utilizarea comercială sau colectarea datelor personale.",
     },
+    about: {
+      title: "Despre proiect",
+      eyebrow: "InfoQuest · Despre proiect",
+      updated: "",
+      summary:
+        "InfoQuest este o platformă educațională online care contribuie la dezvoltarea gândirii critice, a competențelor de securitate digitală și a rezilienței informaționale în comunitățile diverse din sudul Republicii Moldova. Prin intermediul jocurilor, misiunilor interactive și simulărilor unor situații reale, utilizatorii învață să identifice tentativele de fraudă online, conținutul manipulator, materialele de tip deepfake și alte forme de dezinformare. Platforma valorifică inclusiv instrumentele de inteligență artificială pentru a sprijini utilizatorii în identificarea potențialelor riscuri din mediul digital și în adoptarea unui comportament online responsabil și sigur.",
+      backHome: "Înapoi la pagina principală",
+      sections: [
+        {
+          title: "Cum a apărut platforma",
+          paragraphs: [
+            "Platforma reprezintă o soluție digitală dezvoltată în urma Hackathonului Regional pentru Coeziune Socială și Reziliență Informațională, desfășurat la Cahul în perioada 6⁠–⁠8 august 2026, cu scopul de a consolida coeziunea socială, dialogul și încrederea reciprocă între comunitățile din sudul Republicii Moldova prin valorificarea tehnologiilor digitale.",
+          ],
+        },
+      ],
+      linksTitle: "Informații suplimentare",
+      links: [
+        { label: "Hackathonul Regional pentru Coeziune Socială și Reziliență Informațională", href: "https://ecou.md/blog/sase-echipe-sase-solutii-digitale-si-o-regiune-conectata-prin-idei-rezultatele-primului-hackathon-regional-organizat-de-asociatia-ecou" },
+        { label: "Proiectul „AI fără granițe” (BREN II), implementat de Asociația ECOU", href: "https://ecou.md/project/ai-fara-granite-tineri-si-femei-din-comunitati-diverse-conecteaza-moldova-prin-inovatie" },
+      ],
+      notice:
+        "Acest site web a fost dezvoltat în cadrul proiectului „AI fără granițe: Tineri și femei din comunități diverse conectează Moldova prin inovație”, implementat de Asociația pentru Combaterea Izolării Informaționale „ECOU”, finanțat printr-un grant oferit de Institutul de Raportare despre Război și Pace (IWPR) cu sprijinul Guvernului Regatului Unit. Opiniile, constatările și concluziile aparțin autorilor și nu reflectă neapărat pe cele ale IWPR sau ale Guvernului Regatului Unit.",
+    },
   },
   ru: {
     privacy: {
@@ -392,6 +415,29 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
       ],
       notice:
         "Условия подготовлены для текущей MVP-версии и требуют юридической проверки перед коммерческим запуском или началом сбора персональных данных.",
+    },
+    about: {
+      title: "О проекте",
+      eyebrow: "InfoQuest · О проекте",
+      updated: "",
+      summary:
+        "InfoQuest — образовательная онлайн-платформа, которая помогает развивать критическое мышление, навыки цифровой безопасности и информационную устойчивость в разных сообществах юга Республики Молдова. Через игры, интерактивные миссии и симуляции реальных ситуаций пользователи учатся распознавать попытки онлайн-мошенничества, манипулятивный контент, дипфейки и другие формы дезинформации. Платформа использует в том числе инструменты искусственного интеллекта, чтобы помочь пользователям замечать возможные риски в цифровой среде и вести себя в сети ответственно и безопасно.",
+      backHome: "Назад на главную",
+      sections: [
+        {
+          title: "Как появилась платформа",
+          paragraphs: [
+            "Платформа — цифровое решение, созданное по итогам Регионального хакатона за социальную сплочённость и информационную устойчивость, который прошёл в Кагуле 6⁠–⁠8 августа 2026 года. Его цель — укреплять социальную сплочённость, диалог и взаимное доверие между сообществами юга Республики Молдова с помощью цифровых технологий.",
+          ],
+        },
+      ],
+      linksTitle: "Подробнее",
+      links: [
+        { label: "Региональный хакатон за социальную сплочённость и информационную устойчивость", href: "https://ecou.md/blog/sase-echipe-sase-solutii-digitale-si-o-regiune-conectata-prin-idei-rezultatele-primului-hackathon-regional-organizat-de-asociatia-ecou" },
+        { label: "Проект «AI fără granițe» (BREN II), который реализует Ассоциация ECOU", href: "https://ecou.md/project/ai-fara-granite-tineri-si-femei-din-comunitati-diverse-conecteaza-moldova-prin-inovatie" },
+      ],
+      notice:
+        "Этот сайт создан в рамках проекта «AI fără granițe: Tineri și femei din comunități diverse conectează Moldova prin inovație», который реализует Ассоциация по борьбе с информационной изоляцией «ECOU» на средства гранта Института по освещению войны и мира (IWPR) при поддержке Правительства Соединённого Королевства. Мнения, выводы и заключения принадлежат авторам и не обязательно отражают позицию IWPR или Правительства Соединённого Королевства.",
     },
   },
 };

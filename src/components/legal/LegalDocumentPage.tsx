@@ -57,7 +57,7 @@ export function LegalDocumentPage({ locale, kind, document }: { locale: LegalLoc
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-neon">{document.eyebrow}</p>
             <h1 className="mt-3 break-words hyphens-auto text-[clamp(1.35rem,5.5vw,3rem)] font-black leading-tight text-foreground">{document.title}</h1>
             <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">{document.summary}</p>
-            <p className="mt-5 text-sm font-semibold uppercase tracking-wide text-gold">{document.updated}</p>
+            {document.updated && <p className="mt-5 text-sm font-semibold uppercase tracking-wide text-gold">{document.updated}</p>}
           </header>
 
           <div className="space-y-9 px-5 py-8 sm:px-10 sm:py-10">

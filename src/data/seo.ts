@@ -129,6 +129,10 @@ export const publicPageSeo = {
     ru: { title: "Условия использования", description: "Правила использования образовательного прототипа InfoQuest." },
     ro: { title: "Termeni și condiții", description: "Regulile de utilizare a prototipului educațional InfoQuest." },
   },
+  about: {
+    ru: { title: "О проекте", description: "Что такое InfoQuest, как появилась платформа и кто её поддерживает." },
+    ro: { title: "Despre proiect", description: "Ce este InfoQuest, cum a apărut platforma și cine o susține." },
+  },
   patrol: {
     ru: { title: "Патруль цифрового города", description: "Мини-игра 2D: патрулируй город и останавливай угрозы." },
     ro: { title: "Patrula orașului digital", description: "Mini-joc 2D: patrulează orașul și oprește amenințările." },

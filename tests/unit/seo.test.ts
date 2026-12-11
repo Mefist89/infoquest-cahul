@@ -43,7 +43,7 @@ describe("публичные страницы модулей и SEO", () => {
 
   it("публикует главную, юридические страницы, Патруль, модули и PDF без приватных страниц", () => {
     const entries = sitemap();
-    const expectedPaths = ["", "/privacy", "/terms", "/patrol", ...Object.keys(moduleSeo).map(slug => `/modules/${slug}`)];
+    const expectedPaths = ["", "/privacy", "/terms", "/about", "/patrol", ...Object.keys(moduleSeo).map(slug => `/modules/${slug}`)];
     const actual = entries.map(entry => new URL(entry.url).pathname).sort();
     expect(actual).toEqual([
       ...expectedPaths.flatMap(path => ["ru", "ro"].map(locale => `/${locale}${path}`)), "/ghid_ro.pdf", "/ghid_ru.pdf",

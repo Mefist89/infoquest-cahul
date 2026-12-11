@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "../globals.css";
 import { Orbitron, Rubik } from "next/font/google";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { FundingNotice } from "@/components/layout/FundingNotice";
 import { TextSizePreference } from "@/components/layout/TextSizePreference";
 import { siteSeo } from "@/data/seo";
 import { SITE_ORIGIN } from "@/lib/site";
@@ -47,6 +48,7 @@ export default async function RootLayout({ children, params }: { children: React
         <TextSizePreference />
         {children}
         <ScrollToTop locale={lang} />
+        <FundingNotice lang={lang} />
       </body>
     </html>
   );

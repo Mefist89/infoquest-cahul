@@ -22,8 +22,10 @@ export function SiteFooter({ lang, beforeLegal }: { lang: FooterLocale; beforeLe
             <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
               <Link href={`/${lang}/privacy`} className="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 transition hover:text-neon">{t.footerPrivacy}</Link>
               <Link href={`/${lang}/terms`} className="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 transition hover:text-neon">{t.footerTerms}</Link>
+              <Link href={`/${lang}/about`} className="focus-ring inline-flex min-h-11 items-center rounded-lg px-2 transition hover:text-neon">{t.footerAbout}</Link>
             </div>
           </div>
+          <p className="mx-auto mt-6 max-w-4xl text-sm leading-relaxed text-muted-foreground/80">{t.footerDisclaimer}</p>
         </div>
       </div>
     </footer>
