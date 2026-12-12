@@ -18,6 +18,7 @@ import {
 } from "../city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "../escape-lab-copy";
 import { ensureEscapePhaserTextures } from "./phaser-textures";
+import { addShadowBoss, preloadShadowBoss, shadowBossHeight } from "./ShadowBossArt";
 
 export type CityBridge = {
   locale: EscapeLocale;
@@ -42,7 +43,7 @@ type CarSpriteEntry = {
 
 type NpcVisualEntry = {
   npc: MissionNpc;
-  sprite: Phaser.GameObjects.Image;
+  sprite: Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
   ring: Phaser.GameObjects.Arc;
   badgeBg: Phaser.GameObjects.Rectangle;
   badgeTxt: Phaser.GameObjects.Text;
@@ -125,6 +126,7 @@ export class CityScene extends Phaser.Scene {
   }
 
   preload() {
+    preloadShadowBoss(this);
     this.load.image(NEON_CITY_TEXTURE, "/game/maps/neon-city-v1.webp");
     this.load.atlas(
       cityBoyAnimations.textureKey,
@@ -213,14 +215,14 @@ export class CityScene extends Phaser.Scene {
 
     // 6. Mission NPCs with pulsing halos, badges & click handlers
     for (const npc of MISSION_NPCS) {
-      const ring = this.add.circle(npc.x, npc.y, 26, hexNum(npc.color), 0.12);
+      const ring = this.add.circle(npc.x, npc.y, npc.missionId === 4 ? 34 : 26, hexNum(npc.color), 0.12);
       ring.setStrokeStyle(3, hexNum(npc.color), 0.85);
       ring.setDepth(15);
 
       const character = MISSION_CHARACTERS[npc.missionId];
       const sprite = character
         ? this.addCityCharacter(character, npc.x, npc.y)
-        : this.add.image(npc.x, npc.y, `npc-top-${npc.missionId}`).setDepth(33 + npc.y / WORLD_H);
+        : addShadowBoss(this, "city", npc.x, npc.y, 33 + npc.y / WORLD_H);
       sprite.setInteractive({ useHandCursor: true });
       sprite.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
         pointer.event?.stopPropagation();
@@ -232,7 +234,7 @@ export class CityScene extends Phaser.Scene {
         }
       });
 
-      const badgeY = npc.y - (character ? 84 : 32);
+      const badgeY = npc.y - (character ? 84 : shadowBossHeight("city") + 16);
       const badgeBg = this.add.rectangle(npc.x, badgeY, 26, 22, 0xfacc15, 1);
       badgeBg.setStrokeStyle(2, 0x0f172a, 1);
       badgeBg.setDepth(42);
@@ -462,7 +464,7 @@ export class CityScene extends Phaser.Scene {
   public guideToNpc(missionId: MissionId) {
     const npc = MISSION_NPCS.find((n) => n.missionId === missionId);
     if (!npc || !this.ready) return;
-    const standOff = MISSION_CHARACTERS[missionId] ? 72 : 24;
+    const standOff = 72;
     const offsetY = npc.y < 400 ? standOff : -standOff;
     this.walkTarget = { x: npc.x, y: npc.y + offsetY };
     this.targetRing.setPosition(npc.x, npc.y + offsetY).setVisible(true);

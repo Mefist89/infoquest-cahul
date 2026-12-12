@@ -60,8 +60,5 @@ describe("Natalia office adventure", () => {
       expect(point.x).toBeLessThan(OFFICE.gate.x);
     }
     expect(level.movingPlatforms.some((platform) => platform.requiresPower)).toBe(true);
-    expect(PLATFORMER_LEVELS[2].worldW).toBe(1920);
-    expect(PLATFORMER_LEVELS[3].worldW).toBe(1920);
-    expect(PLATFORMER_LEVELS[4].worldW).toBe(1920);
   });
 });

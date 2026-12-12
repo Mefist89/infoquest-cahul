@@ -6,11 +6,13 @@ import robotAnimations from "../../../../../public/game/sprites/neon-patrol-robo
 import { playSound } from "@/features/sound/play-sound";
 import type { MissionId } from "../city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "../escape-lab-copy";
-import { PLATFORMER_LEVELS, type PlatformerLevel } from "../platformer-levels";
+import { PLATFORMER_LEVELS, type PlatformerLevel, type PlatformerRouteProgress } from "../platformer-levels";
+import { PLATFORMER_PHYSICS } from "../platformer-physics";
 import { canFinishOffice, type OfficeProgress } from "../office-adventure";
 import { OfficeAdventure } from "./OfficeAdventure";
 import { NeonPlatformerArt, preloadNeonPlatformerArt } from "./NeonPlatformerArt";
 import { ensureEscapePhaserTextures } from "./phaser-textures";
+import { addShadowBoss, preloadShadowBoss, shadowBossHeight } from "./ShadowBossArt";
 
 export type PlatformerBridge = {
   locale: EscapeLocale;
@@ -21,6 +23,7 @@ export type PlatformerBridge = {
   onReadyForPuzzle: () => void;
   onOfficeProgress?: (progress: OfficeProgress) => void;
   onInteractionPrompt?: (prompt: string | null) => void;
+  onRouteProgress?: (progress: PlatformerRouteProgress) => void;
 };
 
 type MovingPlatEntry = {
@@ -68,11 +71,10 @@ type ClueEntry = {
   collected: boolean;
 };
 
-const MOVE_SPEED = 275;
-const JUMP_V = -565;
-const DOUBLE_JUMP_V = -525;
-const SPRING_V = -770;
-const STOMP_BOUNCE_V = -440;
+const {
+  moveSpeed: MOVE_SPEED, jumpVelocity: JUMP_V, doubleJumpVelocity: DOUBLE_JUMP_V,
+  springVelocity: SPRING_V, stompVelocity: STOMP_BOUNCE_V,
+} = PLATFORMER_PHYSICS;
 
 type PlayerAnimation = keyof typeof playerAnimations.animations;
 type JumpAnimation = "jump" | "double-jump";
@@ -96,6 +98,8 @@ export class PlatformerScene extends Phaser.Scene {
   private hurtAnimationTime = 0;
   private checkpointFlags: { x: number; y: number; sprite: Phaser.GameObjects.Image }[] = [];
   private lastCheckpointIndex = -1;
+  private routeProgressKey = "";
+  private sectionSigns: Phaser.GameObjects.Text[] = [];
   private office: OfficeAdventure | null = null;
   private environment!: NeonPlatformerArt;
   private npcBadgeBg!: Phaser.GameObjects.Rectangle;
@@ -150,6 +154,8 @@ export class PlatformerScene extends Phaser.Scene {
     if (mentor) {
       const asset = teamSprites.characters[mentor];
       this.load.atlas(asset.textureKey, asset.imageUrl, asset.atlasUrl);
+    } else {
+      preloadShadowBoss(this);
     }
   }
 
@@ -158,11 +164,20 @@ export class PlatformerScene extends Phaser.Scene {
     ensureEscapePhaserTextures(this);
 
     this.physics.world.setBounds(0, -120, lv.worldW, lv.worldH + 260);
-    this.physics.world.gravity.y = 1520;
+    this.physics.world.gravity.y = PLATFORMER_PHYSICS.gravity;
 
     // 1. Painted neon interiors and layered industrial architecture.
     this.environment = new NeonPlatformerArt(this, lv);
     this.environment.drawBackground();
+    for (const [index, section] of (lv.sections ?? []).entries()) {
+      const x = section.x + 165;
+      this.add.rectangle(x, 72, 290, 58, 0x020617, 0.9)
+        .setStrokeStyle(1, hexNum(lv.accent), 0.65).setDepth(3);
+      this.sectionSigns.push(this.add.text(x, 72, this.sectionSign(index), {
+        fontFamily: "system-ui, sans-serif", fontSize: "14px", fontStyle: "bold",
+        color: lv.accent, align: "center", wordWrap: { width: 270 },
+      }).setOrigin(0.5).setDepth(4));
+    }
 
     // 2. Static Platforms
     const staticPlatforms = this.physics.add.staticGroup();
@@ -292,13 +307,13 @@ export class PlatformerScene extends Phaser.Scene {
     const ny = lv.npc.y;
     const mentor = MISSION_CHARACTERS[lv.missionId];
     const npcFeetY = ny + 52;
-    const npcHeight = mentor ? teamSprites.characters[mentor].visibleHeight : 52;
+    const npcHeight = mentor ? teamSprites.characters[mentor].visibleHeight : shadowBossHeight("platformer");
     const badgeY = npcFeetY - npcHeight - 20;
     this.add.ellipse(nx, ny + 50, 64, 16, hexNum(lv.npc.accent), 0.25).setDepth(9);
     if (mentor) {
       this.addTeamCharacter(mentor, nx, npcFeetY);
     } else {
-      this.add.image(nx, ny + 26, `npc-side-${lv.missionId}`).setDepth(17);
+      addShadowBoss(this, "platformer", nx, npcFeetY, 17);
     }
 
     this.npcBadgeBg = this.add
@@ -472,6 +487,13 @@ export class PlatformerScene extends Phaser.Scene {
   public setLocale(locale: EscapeLocale) {
     this.bridge.locale = locale;
     this.office?.setLocale(locale);
+    this.sectionSigns.forEach((sign, index) => sign.setText(this.sectionSign(index)));
+  }
+
+  private sectionSign(index: number) {
+    const sections = this.level.sections ?? [];
+    const section = sections[index];
+    return `${String(index + 1).padStart(2, "0")} / ${sections.length} · ${this.bridge.locale === "ro" ? section.titleRo : section.titleRu}`;
   }
 
   private refreshNpcBadge(powerOn = this.office?.progress.powerOn ?? true) {
@@ -722,6 +744,20 @@ export class PlatformerScene extends Phaser.Scene {
           this.spawnSparks(checkpoint.x, checkpoint.y, 0x22c55e, 16);
           this.floatText(checkpoint.x, checkpoint.y - 16, "CHECKPOINT! 🚩", "#4ade80");
           this.bridge.onStatusBanner(copy.checkpointToast);
+        }
+      }
+
+      // Only notify React when entering a sector or activating a checkpoint.
+      if (lv.sections) {
+        let section = 0;
+        for (const [index, entry] of lv.sections.entries()) {
+          if (this.player.x >= entry.x) section = index;
+        }
+        const checkpoints = this.lastCheckpointIndex + 1;
+        const key = `${section}:${checkpoints}`;
+        if (key !== this.routeProgressKey) {
+          this.routeProgressKey = key;
+          this.bridge.onRouteProgress?.({ section, checkpoints });
         }
       }
 

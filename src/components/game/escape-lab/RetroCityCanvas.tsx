@@ -159,7 +159,7 @@ export function RetroCityCanvas({
 
         {/* Floating Proximity Mission Card inside viewport bottom when near an NPC */}
         {nearbyNpc && (
-          <div className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-gold/70 bg-slate-950/95 p-3.5 shadow-[0_0_32px_rgba(255,209,102,0.28)] backdrop-blur sm:p-4">
+          <div data-neon-panel className="absolute inset-x-3 bottom-3 z-10 mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-gold/70 bg-slate-950/95 p-3.5 shadow-[0_0_32px_rgba(255,209,102,0.28)] backdrop-blur sm:p-4">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -192,6 +192,7 @@ export function RetroCityCanvas({
               <button
                 type="button"
                 onClick={() => sceneRef.current?.triggerNearbyMission()}
+                data-neon-action="primary"
                 className="focus-ring inline-flex min-h-12 items-center gap-2 rounded-xl bg-neon px-5 text-sm font-black text-primary-foreground shadow-[0_0_24px_rgba(0,217,255,0.45)] transition hover:brightness-110"
               >
                 <Play className="size-4 fill-current" aria-hidden="true" />
@@ -203,7 +204,7 @@ export function RetroCityCanvas({
       </div>
 
       {/* Bottom City Bar: Character Mission Compass Pills + Mobile D-Pad */}
-      <div className="flex flex-col gap-3 rounded-3xl border border-neon/30 bg-card/85 p-3.5 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:p-4">
+      <div data-neon-panel className="flex flex-col gap-3 rounded-3xl border border-neon/30 bg-card/85 p-3.5 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:p-4">
         <div className="min-w-0 flex-1 space-y-2.5">
           <p className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
             <Sparkles className="size-4 shrink-0 text-gold" aria-hidden="true" />

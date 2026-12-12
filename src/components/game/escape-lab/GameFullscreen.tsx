@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import styles from "./game-fullscreen.module.css";
+import neon from "./neon-interface.module.css";
 
 type DisplayMode = "windowed" | "native" | "expanded";
 
@@ -81,7 +82,7 @@ export function GameFullscreen({ children, locale }: { children: ReactNode; loca
   }
 
   return (
-    <div ref={rootRef} className={styles.frame} data-expanded={expanded}>
+    <div ref={rootRef} className={`${styles.frame} ${neon.interface}`} data-expanded={expanded}>
       <div className="flex shrink-0 items-center justify-end gap-3">
         {expanded && <span className="text-xs font-semibold text-slate-400">{t.exitHint}</span>}
         <button

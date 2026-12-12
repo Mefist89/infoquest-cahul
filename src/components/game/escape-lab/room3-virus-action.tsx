@@ -173,8 +173,8 @@ export function Room3VirusAction({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neon/35 bg-slate-950/75 px-4 py-3">
+    <div data-neon-quest="lab" className="space-y-4">
+      <div data-neon-header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neon/35 bg-slate-950/75 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg font-black text-neon sm:text-xl">{t.title}</h2>
           <p className="mt-1 text-sm font-semibold text-foreground sm:text-base">{t.goal}</p>
@@ -193,13 +193,13 @@ export function Room3VirusAction({
       </div>
 
       {hintSignal > 0 && (
-        <div className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
+        <div data-neon-alert className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
           💡 {t.hintText}
         </div>
       )}
 
       {/* Action HUD */}
-      <div className="grid gap-3 rounded-2xl border border-border bg-slate-950/75 p-3.5 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+      <div data-neon-panel className="grid gap-3 rounded-2xl border border-border bg-slate-950/75 p-3.5 sm:grid-cols-[auto_1fr_auto] sm:items-center">
         <div className="flex items-center gap-1.5">
           <span className="text-sm font-bold text-muted-foreground">{t.shieldLabel}:</span>
           {[0, 1, 2].map((idx) => (
@@ -216,7 +216,7 @@ export function Room3VirusAction({
             <span className="text-neon">{t.portalLabel}</span>
             <span className="font-display font-black text-foreground">{charge}%</span>
           </div>
-          <div className="h-3 overflow-hidden rounded-full bg-secondary">
+          <div data-neon-track className="h-3 overflow-hidden rounded-full bg-secondary">
             <div
               className="h-full rounded-full bg-gradient-to-r from-neon via-sky-300 to-success transition-[width] duration-150"
               style={{ width: `${charge}%` }}
@@ -231,7 +231,7 @@ export function Room3VirusAction({
       </div>
 
       {/* Action Arena */}
-      <div className="relative h-[24rem] w-full overflow-hidden rounded-3xl border-2 border-neon/45 bg-[radial-gradient(circle_at_50%_100%,rgba(0,217,255,0.22),rgba(6,14,34,0.98)_65%)] select-none sm:h-[26rem]">
+      <div data-neon-board data-neon-arena className="relative h-[24rem] w-full overflow-hidden rounded-3xl border-2 border-neon/45 bg-[radial-gradient(circle_at_50%_100%,rgba(0,217,255,0.22),rgba(6,14,34,0.98)_65%)] select-none sm:h-[26rem]">
         {/* Decorative Laser Grid */}
         <div
           aria-hidden="true"
@@ -247,6 +247,7 @@ export function Room3VirusAction({
             <motion.button
               type="button"
               onClick={startRun}
+              data-neon-action="primary"
               whileHover={reducedMotion ? undefined : { scale: 1.05 }}
               whileTap={reducedMotion ? undefined : { scale: 0.95 }}
               className="focus-ring mt-6 inline-flex min-h-14 items-center gap-2 rounded-2xl bg-neon px-8 text-lg font-black text-primary-foreground shadow-[0_0_28px_rgba(0,217,255,0.4)]"
@@ -262,6 +263,7 @@ export function Room3VirusAction({
             {targets.map((item) => (
               <button
                 key={item.id}
+                data-neon-target={item.kind}
                 type="button"
                 onClick={() => hitTarget(item)}
                 style={{ left: `${item.x}%`, top: `${item.y}%`, transform: "translate(-50%, -50%)" }}
@@ -326,6 +328,7 @@ export function Room3VirusAction({
             <motion.button
               type="button"
               onClick={onSolved}
+              data-neon-action="primary"
               whileHover={reducedMotion ? undefined : { scale: 1.04 }}
               whileTap={reducedMotion ? undefined : { scale: 0.96 }}
               className="focus-ring mt-6 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-neon px-8 text-base font-black text-primary-foreground shadow-[0_0_24px_rgba(0,217,255,0.4)]"

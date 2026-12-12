@@ -1,0 +1,19 @@
+{
+  "textureKey": "shadow-boss-v1",
+  "imageUrl": "/game/sprites/shadow-boss-v1.png",
+  "atlasUrl": "/game/sprites/shadow-boss-v1.json",
+  "logicalFrameSize": 256,
+  "feetOrigin": { "x": 0.5, "y": 0.9375 },
+  "frameRate": 4,
+  "repeat": -1,
+  "city": {
+    "frames": ["city-idle-01", "city-idle-02", "city-idle-03"],
+    "displaySize": 110,
+    "visibleHeight": 92.8
+  },
+  "platformer": {
+    "frames": ["side-idle-01", "side-idle-02", "side-idle-03"],
+    "displaySize": 124,
+    "visibleHeight": 104.6
+  }
+}

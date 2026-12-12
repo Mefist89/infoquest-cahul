@@ -17,13 +17,14 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 
 import { setSoundEnabled } from "@/features/sound/sound-settings";
 import { useSoundEnabled } from "@/features/sound/use-sound-enabled";
 import { CITY_START, STREET_STARS, type MissionId } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import { GameFullscreen } from "./GameFullscreen";
+import neon from "./neon-interface.module.css";
 import { Room1HiddenOffice } from "./room1-hidden-office";
 import { Room2CircuitPuzzle } from "./room2-circuit-puzzle";
 import { Room3VirusAction } from "./room3-virus-action";
@@ -57,6 +58,12 @@ type BestRecord = { stars: number; seconds: number };
 
 const STORAGE_KEY = "infoquest.escapeLab.best.v1";
 const START_POS = CITY_START;
+const MISSION_ART = [
+  { image: "office", color: "#c4b5fd" },
+  { image: "server", color: "#67e8f9" },
+  { image: "lab", color: "#fbbf24" },
+  { image: "shadow", color: "#fb7185" },
+] as const;
 
 function formatClock(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60);
@@ -195,12 +202,12 @@ function EscapeLabSession({ locale }: { locale: EscapeLocale }) {
 
   if (screen === "start") {
     return (
-      <div className="overflow-hidden rounded-3xl border-2 border-neon/40 bg-[radial-gradient(circle_at_50%_0%,rgba(0,217,255,0.16),rgba(6,14,34,0.96)_65%)] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.5)] sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/15 px-3.5 py-1 font-display text-sm font-black uppercase tracking-wider text-gold">
-            <Sparkles className="size-4" aria-hidden="true" />
-            {t.badge}
-          </span>
+      <div className={neon.menu}>
+        <div className={neon.menuTop}>
+          <div>
+            <p className="font-display text-sm font-black tracking-[0.22em] text-neon">ESCAPE LAB</p>
+            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{t.interface.commandCenter}</p>
+          </div>
           <button
             type="button"
             onClick={() => setSoundEnabled(!soundEnabled)}
@@ -215,50 +222,58 @@ function EscapeLabSession({ locale }: { locale: EscapeLocale }) {
           </button>
         </div>
 
-        <div className="mt-6 text-center">
-          <h2 className="font-display text-3xl font-black text-foreground sm:text-4xl">{t.title}</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            {t.subtitle}
-          </p>
+        <div className={neon.hero}>
+          <div className={neon.heroCopy}>
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold">
+              <Sparkles className="size-4 shrink-0" aria-hidden="true" />{t.badge}
+            </span>
+            <h2 className="mt-4 font-display text-3xl font-black leading-tight text-foreground sm:text-4xl">{t.title}</h2>
+            <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">{t.subtitle}</p>
+            <motion.button
+              data-neon-action="primary"
+              type="button"
+              onClick={startNewGame}
+              whileHover={reducedMotion ? undefined : { scale: 1.04, y: -2 }}
+              whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+              className="focus-ring mt-6 inline-flex min-h-14 items-center gap-2.5 px-7 font-display text-lg font-black"
+            >
+              <Play className="size-5 fill-current" aria-hidden="true" />
+              {t.startBtn}
+            </motion.button>
+          </div>
+          <div className={neon.cityPreview} aria-hidden="true">
+            <span className={neon.districtLabel}>{t.interface.district} / 01</span>
+          </div>
         </div>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className={neon.missionGrid}>
           {t.roomCards.map((card, idx) => (
             <article
               key={card.title}
-              className="rounded-2xl border border-neon/25 bg-slate-950/75 p-4 text-left"
+              className={neon.missionCard}
+              style={{ "--mission-color": MISSION_ART[idx].color } as CSSProperties}
             >
-              <span className="inline-grid size-9 place-items-center rounded-xl border border-neon/40 bg-neon/15 font-display text-base font-black text-neon">
-                {idx + 1}
-              </span>
-              <h3 className="mt-3 font-display text-base font-black text-foreground">
-                {card.title}
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{card.desc}</p>
+              <div className={neon.missionArt} style={{ backgroundImage: `linear-gradient(0deg, #03091299, transparent), url('/game/backgrounds/neon-platformer-${MISSION_ART[idx].image}-v1.webp')` }} aria-hidden="true">
+                <span>0{idx + 1}</span>
+              </div>
+              <div className="p-3.5">
+                <h3 className="font-display text-sm font-black text-foreground">{card.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{card.desc}</p>
+              </div>
             </article>
           ))}
         </div>
 
-        {bestRecord && (
-          <div className="mx-auto mt-6 flex w-fit flex-wrap items-center justify-center gap-3 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-2.5 text-sm font-bold text-gold">
-            <Trophy className="size-5" aria-hidden="true" />
-            <span>
-              {t.bestRecord}: {bestRecord.stars}/3 ★ · {formatClock(bestRecord.seconds)}
-            </span>
+        <div className={neon.menuFooter}>
+          <div className="space-y-2">
+            <p className="font-mono text-xs font-bold text-slate-400">{t.interface.route}</p>
+            {bestRecord && (
+              <div className="flex items-center gap-2 text-sm font-bold text-gold">
+                <Trophy className="size-5" aria-hidden="true" />
+                <span>{t.bestRecord}: {bestRecord.stars}/3 ★ · {formatClock(bestRecord.seconds)}</span>
+              </div>
+            )}
           </div>
-        )}
-
-        <div className="mt-7 flex justify-center">
-          <motion.button
-            type="button"
-            onClick={startNewGame}
-            whileHover={reducedMotion ? undefined : { scale: 1.04, y: -2 }}
-            whileTap={reducedMotion ? undefined : { scale: 0.96 }}
-            className="focus-ring inline-flex min-h-14 items-center gap-2.5 rounded-2xl bg-neon px-9 font-display text-lg font-black text-primary-foreground shadow-[0_0_32px_rgba(0,217,255,0.4)]"
-          >
-            <Play className="size-5 fill-current" aria-hidden="true" />
-            {t.startBtn}
-          </motion.button>
         </div>
       </div>
     );
@@ -267,6 +282,7 @@ function EscapeLabSession({ locale }: { locale: EscapeLocale }) {
   if (screen === "victory") {
     return (
       <motion.div
+        data-neon-victory
         initial={reducedMotion ? false : { scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
@@ -321,6 +337,7 @@ function EscapeLabSession({ locale }: { locale: EscapeLocale }) {
 
         <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button
+            data-neon-action="primary"
             type="button"
             onClick={startNewGame}
             className="focus-ring inline-flex min-h-12 items-center gap-2 rounded-2xl bg-neon px-7 text-base font-black text-primary-foreground shadow-[0_0_24px_rgba(0,217,255,0.35)]"

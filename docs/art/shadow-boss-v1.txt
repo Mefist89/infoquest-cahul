@@ -1,0 +1,44 @@
+SHADOW / ТЕНЬ / UMBRA — ORIGINAL FINAL BOSS V1
+
+Generated with built-in image_gen (transparent_background=true). Character master, city idle animation and left-facing platformer idle animation. No CLI/API fallback used.
+
+Saved assets:
+public/game/characters/shadow-boss-v1.png — original full-resolution character master.
+public/game/sprites/shadow-boss-v1.png — runtime atlas, six 256x256 logical frames.
+public/game/sprites/shadow-boss-v1.json — Phaser atlas frame definitions.
+public/game/sprites/shadow-boss-v1.animations.json — view-specific animations and display sizes.
+
+The source sprite sheet has three columns and two rows: shallow-overhead city view followed by left-facing platformer profile. Each view is normalized with one common bounding box and uniform scale across all three frames. Frame placement aligns the boot soles and centers to remove generated sheet drift. Alpha is preserved; the technical packing script does not remove backgrounds or redraw artwork. Feet anchor is 240/256. The new artwork uses the existing boss mission location and triggers.
+
+Master source: exec-8e309c90-876a-4d67-8a2b-f608f9d20cd6.png.
+Final transparent sprite source: exec-64b5f215-b4b8-45ec-bf9b-d8ae68d9bbf2.png.
+
+MASTER PROMPT
+
+Use case: stylized-concept.
+Asset type: a polished full-body character master illustration on a truly transparent background, for the main villain of a children's 2D adventure game called Escape Lab.
+Primary request: create an original character named Shadow (Тень / Umbra), a mysterious neon cyber-city mastermind.
+Subject: a tall imposing but age-appropriate humanoid figure, wide structured shoulders, tapered silhouette, layered charcoal/navy hooded cloak with split lower panels reaching the calves, armored boots and articulated gloves. A smooth dark angular face mask completely conceals the face. TWO narrow glowing violet eyes, a small violet diamond-shaped light on the chest, thin violet/magenta illuminated seams on the armor, and restrained cyan edge lighting. Dark brushed-metal armor, subtle worn metal edges, small utility belt. One hand relaxed and slightly open, the other at his side. Boots planted, relaxed commanding stance.
+Style: polished hand-painted 2D game character illustration, crisp dark outlines, clean cel shading with softly painted metal highlights, expressive readable silhouette, compatible with illustrated school-age heroes and detailed neon city environments. Not pixel art, not photorealistic, not 3D plastic.
+Composition: one character only, full body from hood tip to boots, front three-quarter view, facing mostly toward the viewer with a slight turn to the left. Large figure centered in a portrait canvas, generous clear margins, no cropped cloak or boots. Neutral lighting that keeps the dark clothing readable; violet eyes and cyan rim accents provide contrast.
+Mood: enigmatic, clever, confident, theatrical final boss; suitable for ages 7–14. Original design, not a known franchise character.
+Background: genuine transparent alpha, clean cutout. No ground plane, no shadow beneath him, no smoky aura, no scenery, no floating symbols, no energy weapons, no text, labels, logo, watermark or checkerboard. Exactly one complete standing character.
+Desired output approximately 1024x1536 portrait PNG with alpha.
+
+SPRITE SHEET PROMPT
+
+Use case: stylized-concept.
+Asset type: production transparent 2D game sprite sheet, SIX full-body idle animation frames, for Escape Lab's original final boss Shadow.
+Input image 1 is the CHARACTER IDENTITY reference. Preserve his hood shape, angular faceless mask, two narrow violet eyes, broad shoulder armor, glowing purple diamond chest emblem, charcoal/navy split cloak, purple illuminated armor seams, cyan rim accents, gloves, belt and boots. Do not copy the pose, composition, background or glow haze of the reference.
+Create EXACTLY SIX evenly spaced sprites of this SAME character in a STRICT 3-column by 2-row grid on a 1536x1024 canvas, each cell 512x512. Every full figure is fully inside its cell with generous margins, maximum figure height about 420px. All six have identical proportions and scale, centered at x=256 within each cell, boot soles at y=466 within each cell. Nothing crosses a cell boundary.
+TOP ROW: 3 consecutive IDLE frames for a city map, looking slightly down at him from about 20–25 degrees above horizontal, a shallow overhead view compatible with illustrated top-down city NPCs. He faces DOWN toward the viewer. Clearly see the top of the hood and shoulders, full body and both boots; not a flat overhead head-only view. Neutral balanced standing stance, both arms down by his sides. Minimal gentle breathing and very slight cloak-edge movement across frames, identical feet placement.
+BOTTOM ROW: 3 consecutive IDLE frames for a side-scrolling platformer. Strict LEFT-facing side profile, face/mask on the LEFT, both boots on a common baseline. One relaxed standing pose viewed exactly from the side, subtle breathing and slight cloak movement only, no walking or attack. Preserve the exact identity from the first row and the reference. Frame 3 loops cleanly to frame 1 in each row.
+Style: crisp outlined, polished hand-painted 2D cartoon adventure game sprite art with readable layered metal plates and cloth folds; clean silhouettes, somewhat simplified detail for display around 85px tall. Not photorealistic or pixel art. Keep body and clothing visibly shaded gunmetal, not a pure black silhouette.
+CRITICAL ALPHA: genuine transparent alpha around EACH sprite and between ALL frames. The background is completely empty. NO fog, haze, glow cloud, vignette, backdrop, scenery, ground shadow, floor, checkerboard pattern, colored rectangles, labels, letters, digits, grid lines, frames, captions or watermark. Any cyan/violet glow must stay on the costume edges and eyes, never form a cloud around the sprite. Only these six complete standing characters.
+
+ALPHA CLEANUP PROMPT
+
+Edit this sprite sheet only to REMOVE ITS PALE BACKGROUND.
+Keep the SIX existing characters EXACTLY the same: same design, poses, scale, grid layout, positions, shading, eye colors, cyan outlines, and same 1536x1024 image dimensions. Do not redraw, move, crop or add a seventh figure.
+Every pixel between the six character silhouettes MUST be genuinely EMPTY and have alpha exactly 0. The existing white / pale gray / bluish backdrop, gradient and haze must be completely removed, not merely lightened or faded. Every character must remain fully opaque inside its silhouette, with normal antialiased edges.
+This is a production 2D game sprite atlas cutout, not a presentation image. Absolutely no white, black, gray or colored background; no clouds, checkerboard artwork, ground shadows, vignette, added grid or labels. Return the same six isolated character frames as a transparent PNG.

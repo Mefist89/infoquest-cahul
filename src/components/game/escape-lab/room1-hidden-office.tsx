@@ -178,8 +178,8 @@ export function Room1HiddenOffice({
       : "";
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neon/35 bg-slate-950/75 px-4 py-3">
+    <div data-neon-quest="office" className="space-y-4">
+      <div data-neon-header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neon/35 bg-slate-950/75 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg font-black text-neon sm:text-xl">{t.title}</h2>
           <p className="mt-1 text-sm font-semibold text-foreground sm:text-base" role="status" aria-live="polite">
@@ -204,18 +204,19 @@ export function Room1HiddenOffice({
       </div>
 
       {activeHintText && (
-        <div className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
+        <div data-neon-alert className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
           💡 {activeHintText}
         </div>
       )}
 
       {/* Interactive Illustrated Escape Room */}
-      <div className="relative overflow-hidden rounded-3xl border-2 border-neon/35 bg-[radial-gradient(circle_at_50%_0%,rgba(56,189,248,0.18),rgba(8,18,40,0.98)_72%)] p-4 sm:p-6">
+      <div data-neon-board className="relative overflow-hidden rounded-3xl border-2 border-neon/35 bg-[radial-gradient(circle_at_50%_0%,rgba(56,189,248,0.18),rgba(8,18,40,0.98)_72%)] p-4 sm:p-6">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {/* Painting */}
           <motion.button
             type="button"
             onClick={clickPainting}
+            data-neon-tile data-neon-object="painting" data-state={solvedPainting ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition ${
@@ -239,6 +240,7 @@ export function Room1HiddenOffice({
           <motion.button
             type="button"
             onClick={clickShelf}
+            data-neon-tile data-neon-object="shelf" data-state={foundSecret ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition ${
@@ -260,6 +262,7 @@ export function Room1HiddenOffice({
           <motion.button
             type="button"
             onClick={() => setShowKeypad((prev) => !prev)}
+            data-neon-tile data-neon-object="door" data-state={doorOpen ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative col-span-2 flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition sm:col-span-1 sm:row-span-2 ${
@@ -284,6 +287,7 @@ export function Room1HiddenOffice({
           <motion.button
             type="button"
             onClick={clickLaptop}
+            data-neon-tile data-neon-object="laptop" data-state={solvedLaptop ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition ${
@@ -307,6 +311,7 @@ export function Room1HiddenOffice({
           <motion.button
             type="button"
             onClick={clickDrawer}
+            data-neon-tile data-neon-object="drawer" data-state={hasUsb ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition ${
@@ -324,6 +329,7 @@ export function Room1HiddenOffice({
           <motion.button
             type="button"
             onClick={clickRug}
+            data-neon-tile data-neon-object="rug" data-state={hasUv ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition ${
@@ -341,6 +347,7 @@ export function Room1HiddenOffice({
           <motion.button
             type="button"
             onClick={clickBin}
+            data-neon-tile data-neon-object="bin" data-state={hasNote ? "done" : "idle"}
             whileHover={reducedMotion ? undefined : { scale: 1.03, y: -2 }}
             whileTap={reducedMotion ? undefined : { scale: 0.96 }}
             className={`focus-ring relative col-span-1 sm:col-span-2 flex min-h-28 flex-col items-center justify-center gap-2 rounded-2xl border-2 p-4 text-center transition ${
@@ -363,6 +370,7 @@ export function Room1HiddenOffice({
         <AnimatePresence>
           {showKeypad && !doorOpen && (
             <motion.div
+              data-neon-panel
               initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18, scale: 0.95 }}
               animate={
                 codeError && !reducedMotion
@@ -377,6 +385,7 @@ export function Room1HiddenOffice({
                 {[0, 1, 2, 3].map((slot) => (
                   <span
                     key={slot}
+                      data-neon-readout
                     className={`grid size-12 place-items-center rounded-xl border-2 font-display text-2xl font-black ${
                       codeError
                         ? "border-danger bg-danger/15 text-danger"
@@ -393,6 +402,7 @@ export function Room1HiddenOffice({
                 {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((num) => (
                   <button
                     key={num}
+                    data-neon-tile
                     type="button"
                     onClick={() => pressDigit(num)}
                     className="focus-ring min-h-12 rounded-xl border border-border bg-card/85 font-display text-xl font-black text-foreground transition hover:border-neon hover:bg-neon/15"
@@ -420,6 +430,7 @@ export function Room1HiddenOffice({
                 <button
                   type="button"
                   onClick={submitCode}
+                  data-neon-action="primary"
                   disabled={codeInput.length < 4}
                   className="focus-ring min-h-12 rounded-xl bg-success text-sm font-black text-slate-950 disabled:opacity-45"
                 >
@@ -432,7 +443,7 @@ export function Room1HiddenOffice({
       </div>
 
       {/* Inventory Bar */}
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-slate-950/75 px-4 py-3">
+      <div data-neon-panel className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-slate-950/75 px-4 py-3">
         <span className="inline-flex items-center gap-1.5 font-display text-sm font-black uppercase tracking-wider text-gold">
           <Sparkles className="size-4" aria-hidden="true" />
           {t.inventory}:

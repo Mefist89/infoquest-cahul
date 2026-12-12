@@ -124,8 +124,8 @@ export function Room4BossEscape({
       : null;
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/45 bg-slate-950/80 px-4 py-3">
+    <div data-neon-quest="shadow" className="space-y-4">
+      <div data-neon-header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/45 bg-slate-950/80 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg font-black text-danger sm:text-xl">{t.title}</h2>
           <p className="mt-1 text-sm font-semibold text-foreground sm:text-base">{t.goal}</p>
@@ -153,13 +153,13 @@ export function Room4BossEscape({
       </div>
 
       {activeHint && (
-        <div className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
+        <div data-neon-alert className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
           💡 {activeHint}
         </div>
       )}
 
       {activeLock === 1 && (
-        <div className="rounded-3xl border-2 border-neon/45 bg-slate-950/90 p-5 sm:p-6">
+        <div data-neon-board className="rounded-3xl border-2 border-neon/45 bg-slate-950/90 p-5 sm:p-6">
           <h3 className="font-display text-xl font-black text-neon">{t.lock1Title}</h3>
           <p className="mt-1 text-sm text-muted-foreground sm:text-base">{t.lock1Desc}</p>
 
@@ -170,6 +170,7 @@ export function Room4BossEscape({
               return (
                 <motion.button
                   key={`${slotIdx}-${partIndex}`}
+                  data-neon-tile data-state={isSelected ? "selected" : inPlace ? "done" : "idle"}
                   type="button"
                   onClick={() => tapKeyPiece(slotIdx)}
                   whileHover={reducedMotion ? undefined : { scale: 1.03 }}
@@ -192,7 +193,7 @@ export function Room4BossEscape({
       )}
 
       {activeLock === 2 && (
-        <div className="rounded-3xl border-2 border-gold/45 bg-slate-950/90 p-5 sm:p-6">
+        <div data-neon-board className="rounded-3xl border-2 border-gold/45 bg-slate-950/90 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-xl font-black text-gold">{t.lock2Title}</h3>
             <span className="rounded-full border border-gold/50 bg-gold/15 px-3 py-1 text-sm font-black text-gold">
@@ -203,7 +204,7 @@ export function Room4BossEscape({
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {/* Original Pass */}
-            <div className="rounded-2xl border-2 border-success/50 bg-slate-900/90 p-4">
+            <div data-neon-pass className="rounded-2xl border-2 border-success/50 bg-slate-900/90 p-4">
               <p className="text-sm font-black uppercase tracking-wider text-success">{t.originalCard}</p>
               <div className="mt-3 space-y-2.5">
                 <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/10 p-3">
@@ -220,7 +221,7 @@ export function Room4BossEscape({
             </div>
 
             {/* Shadow's Fake Pass (Interactive) */}
-            <div className="rounded-2xl border-2 border-danger/55 bg-slate-900/90 p-4">
+            <div data-neon-pass className="rounded-2xl border-2 border-danger/55 bg-slate-900/90 p-4">
               <p className="text-sm font-black uppercase tracking-wider text-danger">{t.fakeCard}</p>
               <div className="mt-3 space-y-2.5">
                 <button
@@ -273,6 +274,7 @@ export function Room4BossEscape({
       {activeLock === 3 && (
         <motion.div
           key={`laser-${laserShake}`}
+          data-neon-board
           animate={!reducedMotion && laserShake > 0 ? { x: [0, -10, 10, -7, 7, 0] } : { x: 0 }}
           transition={{ duration: 0.35 }}
           className="rounded-3xl border-2 border-danger/60 bg-slate-950/90 p-5 text-center sm:p-6"
@@ -285,7 +287,7 @@ export function Room4BossEscape({
           </div>
           <p className="mt-1 text-left text-sm text-muted-foreground sm:text-base">{t.lock3Desc}</p>
 
-          <div className="relative mx-auto mt-6 h-12 w-full max-w-md overflow-hidden rounded-full border-2 border-slate-600 bg-slate-900">
+          <div data-neon-track className="relative mx-auto mt-6 h-12 w-full max-w-md overflow-hidden rounded-full border-2 border-slate-600 bg-slate-900">
             {/* Green target zone: 35% to 65% */}
             <div
               aria-hidden="true"
@@ -308,6 +310,7 @@ export function Room4BossEscape({
           <motion.button
             type="button"
             onClick={pressStop}
+            data-neon-action="primary"
             whileTap={reducedMotion ? undefined : { scale: 0.93 }}
             className="focus-ring mt-5 inline-flex min-h-14 items-center gap-2 rounded-2xl bg-neon px-10 font-display text-xl font-black text-primary-foreground shadow-[0_0_28px_rgba(0,217,255,0.45)]"
           >
@@ -319,6 +322,7 @@ export function Room4BossEscape({
 
       {activeLock === 4 && (
         <motion.div
+          data-neon-board
           initial={reducedMotion ? false : { scale: 0.88, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 280, damping: 20 }}

@@ -93,21 +93,18 @@ function computePowered(rotations: readonly (readonly number[])[]) {
 }
 
 function PipeSvg({ kind, powered }: { kind: TileKind; powered: boolean }) {
-  const stroke = powered ? "#00d9ff" : "#475569";
+  const stroke = powered ? "#67e8f9" : "#8298ab";
   const glow = powered ? "drop-shadow(0 0 6px rgba(0,217,255,0.85))" : "none";
+  const path = kind === "straight" ? "M 0 32 H 64"
+    : kind === "elbow" ? "M 32 0 V 24 Q 32 32 40 32 H 64"
+    : "M 0 32 H 64 M 32 0 V 32";
   return (
     <svg viewBox="0 0 64 64" className="size-full" style={{ filter: glow }} aria-hidden="true">
-      {kind === "straight" && <line x1="0" y1="32" x2="64" y2="32" stroke={stroke} strokeWidth="10" strokeLinecap="round" />}
-      {kind === "elbow" && (
-        <path d="M 32 0 L 32 24 Q 32 32 40 32 L 64 32" fill="none" stroke={stroke} strokeWidth="10" strokeLinecap="round" />
-      )}
-      {kind === "tee" && (
-        <>
-          <line x1="0" y1="32" x2="64" y2="32" stroke={stroke} strokeWidth="10" strokeLinecap="round" />
-          <line x1="32" y1="0" x2="32" y2="32" stroke={stroke} strokeWidth="10" strokeLinecap="round" />
-        </>
-      )}
-      <circle cx="32" cy="32" r="6" fill={powered ? "#a5f3fc" : "#64748b"} />
+      <path d={path} fill="none" stroke="#030913" strokeWidth="17" strokeLinecap="round" />
+      <path d={path} fill="none" stroke={stroke} strokeWidth="10" strokeLinecap="round" />
+      <path d={path} fill="none" stroke={powered ? "#ecfeff" : "#cbd5e1"} strokeWidth="2" opacity="0.65" />
+      <circle cx="32" cy="32" r="7" fill="#0f1d2a" stroke={stroke} strokeWidth="2" />
+      <circle cx="32" cy="32" r="3" fill={powered ? "#a5f3fc" : "#94a3b8"} />
     </svg>
   );
 }
@@ -196,8 +193,8 @@ export function Room2CircuitPuzzle({
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neon/35 bg-slate-950/75 px-4 py-3">
+    <div data-neon-quest="server" className="space-y-4">
+      <div data-neon-header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neon/35 bg-slate-950/75 px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-lg font-black text-neon sm:text-xl">{t.title}</h2>
           <p className="mt-1 text-sm font-semibold text-foreground sm:text-base">
@@ -211,13 +208,13 @@ export function Room2CircuitPuzzle({
       </div>
 
       {hintSignal > 0 && (
-        <div className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
+        <div data-neon-alert className="rounded-2xl border-2 border-gold/60 bg-gold/15 px-4 py-2.5 text-sm font-bold text-gold">
           💡 {!circuitSolved ? t.hintCircuit : t.hintLogic}
         </div>
       )}
 
       {!circuitSolved ? (
-        <div className="rounded-3xl border-2 border-neon/35 bg-[radial-gradient(circle_at_50%_0%,rgba(0,217,255,0.14),rgba(8,18,40,0.98)_70%)] p-4 sm:p-6">
+        <div data-neon-board className="rounded-3xl border-2 border-neon/35 bg-[radial-gradient(circle_at_50%_0%,rgba(0,217,255,0.14),rgba(8,18,40,0.98)_70%)] p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-gold/15 px-3 py-1 text-sm font-black text-gold">
               <Zap className="size-4 fill-current" aria-hidden="true" />
@@ -229,7 +226,7 @@ export function Room2CircuitPuzzle({
             </span>
           </div>
 
-          <div className="mx-auto grid max-w-sm grid-cols-4 gap-2 sm:gap-3">
+          <div data-neon-circuit className="mx-auto grid max-w-sm grid-cols-4 gap-2 sm:gap-3">
             {INITIAL_GRID.map((row, r) =>
               row.map((tile, c) => {
                 const key = `${r},${c}`;
@@ -239,6 +236,7 @@ export function Room2CircuitPuzzle({
                 return (
                   <button
                     key={key}
+                    data-neon-tile data-state={isVirus ? "blocked" : isPowered ? "powered" : "idle"}
                     type="button"
                     disabled={isVirus}
                     onClick={() => rotateTile(r, c)}
@@ -278,6 +276,7 @@ export function Room2CircuitPuzzle({
         </div>
       ) : (
         <motion.div
+          data-neon-board
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
           animate={
             logicError && !reducedMotion
@@ -306,6 +305,7 @@ export function Room2CircuitPuzzle({
             {slots.map((chip, idx) => (
               <button
                 key={idx}
+                data-neon-tile
                 type="button"
                 onClick={() => clearSlot(idx)}
                 className={`focus-ring flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed p-3 text-center transition ${
@@ -326,6 +326,7 @@ export function Room2CircuitPuzzle({
               return (
                 <motion.button
                   key={chip}
+                  data-neon-tile
                   type="button"
                   onClick={() => placeChip(chip)}
                   whileHover={reducedMotion ? undefined : { scale: 1.04 }}
@@ -351,6 +352,7 @@ export function Room2CircuitPuzzle({
             <button
               type="button"
               onClick={checkLogic}
+              data-neon-action="primary"
               disabled={slots.some((s) => s === null) || logicSolved}
               className="focus-ring inline-flex min-h-12 items-center gap-2 rounded-2xl bg-neon px-7 text-base font-black text-primary-foreground shadow-[0_0_24px_rgba(0,217,255,0.3)] disabled:opacity-45"
             >

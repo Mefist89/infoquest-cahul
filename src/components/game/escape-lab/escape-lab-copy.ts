@@ -2,6 +2,11 @@ export type EscapeLocale = "ru" | "ro";
 
 export const escapeLabCopy = {
   ru: {
+    interface: {
+      commandCenter: "Центр управления",
+      district: "Неоновый район",
+      route: "Город → Улики → Замки → Побег",
+    },
     badge: "Неоновый город · Платформер · Пазлы · 7–14 лет",
     title: "Кибер-Город Тени: Миссии и Побег",
     subtitle:
@@ -193,6 +198,11 @@ export const escapeLabCopy = {
     },
   },
   ro: {
+    interface: {
+      commandCenter: "Centrul de comandă",
+      district: "Cartierul neon",
+      route: "Oraș → Indicii → Lacăte → Evadare",
+    },
     badge: "Oraș neon · Platformer · Puzzle · 7–14 ani",
     title: "Cyber-Orașul Umbrei: Misiuni și Evadare",
     subtitle:

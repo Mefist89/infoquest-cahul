@@ -16,7 +16,8 @@ import type { MissionId } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import { PlatformerScene } from "./phaser/PlatformerScene";
 import { observeGameSize } from "./phaser/observe-game-size";
-import { PLATFORMER_LEVELS } from "./platformer-levels";
+import { PLATFORMER_LEVELS, type PlatformerRouteProgress } from "./platformer-levels";
+import { PLATFORMER_PHYSICS } from "./platformer-physics";
 import { INITIAL_OFFICE_PROGRESS, officeCopy, officeObjective, type OfficeProgress, type OfficeZone } from "./office-adventure";
 
 export function DetectivePlatformer({
@@ -45,6 +46,8 @@ export function DetectivePlatformer({
   const [reachedNpcReady, setReachedNpcReady] = useState(false);
   const [officeProgress, setOfficeProgress] = useState<OfficeProgress>({ ...INITIAL_OFFICE_PROGRESS });
   const [interactionPrompt, setInteractionPrompt] = useState<string | null>(null);
+  const [routeProgress, setRouteProgress] = useState<PlatformerRouteProgress>({ section: 0, checkpoints: 0 });
+  const currentSection = level.sections?.[routeProgress.section];
   const officeText = officeCopy[locale];
 
   useEffect(() => {
@@ -72,6 +75,7 @@ export function DetectivePlatformer({
       onReadyForPuzzle: () => setReachedNpcReady(true),
       onOfficeProgress: setOfficeProgress,
       onInteractionPrompt: setInteractionPrompt,
+      onRouteProgress: setRouteProgress,
     });
     sceneRef.current = scene;
 
@@ -90,7 +94,7 @@ export function DetectivePlatformer({
       physics: {
         default: "arcade",
         arcade: {
-          gravity: { x: 0, y: 1520 },
+          gravity: { x: 0, y: PLATFORMER_PHYSICS.gravity },
           debug: false,
         },
       },
@@ -122,7 +126,7 @@ export function DetectivePlatformer({
       : null;
 
   return (
-    <div data-game-panel className="space-y-3 rounded-3xl border-2 border-neon/40 bg-slate-950/90 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:p-5">
+    <div data-game-panel data-neon-panel className="space-y-3 rounded-3xl border-2 border-neon/40 bg-slate-950/90 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:p-5">
       {/* Platformer Header: Title, Clues 0/3, Hearts */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -176,7 +180,7 @@ export function DetectivePlatformer({
       </div>
 
       {missionId === 1 && (
-        <div className="space-y-2 rounded-2xl border border-sky-400/25 bg-sky-950/25 p-3">
+        <div data-neon-readout className="space-y-2 rounded-2xl border border-sky-400/25 bg-sky-950/25 p-3">
           <ol aria-label={locale === "ro" ? "Zonele biroului" : "Участки офиса"} className="flex flex-wrap gap-2 text-xs font-bold sm:text-sm">
             {(["library", "ventilation", "power"] as OfficeZone[]).map((zone, index) => (
               <li key={zone} aria-current={officeProgress.zone === zone ? "step" : undefined}
@@ -191,6 +195,16 @@ export function DetectivePlatformer({
             <span className={officeProgress.powerOn ? "text-emerald-300" : "text-amber-300"}>⚡ {officeText.power}: {officeProgress.powerOn ? officeText.on : officeText.off}</span>
             <span>★ {officeText.secret}: {officeProgress.secretFound ? "1/1" : "0/1"}</span>
           </div>
+        </div>
+      )}
+
+      {currentSection && level.sections && (
+        <div data-neon-readout className="space-y-1 rounded-2xl border border-neon/25 bg-slate-950/65 px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-bold text-neon sm:text-sm">
+            <span>{locale === "ro" ? "Sector" : "Участок"} {routeProgress.section + 1}/{level.sections.length} · {locale === "ro" ? currentSection.titleRo : currentSection.titleRu}</span>
+            <span className="text-slate-300">🚩 {locale === "ro" ? "Puncte de control" : "Чекпоинты"}: {routeProgress.checkpoints}/{level.checkpoints?.length ?? 1}</span>
+          </div>
+          <p className="text-xs text-slate-300 sm:text-sm">{locale === "ro" ? currentSection.tipRo : currentSection.tipRu}</p>
         </div>
       )}
 
@@ -244,7 +258,7 @@ export function DetectivePlatformer({
         {/* Big Overlay CTA when Detective reaches NPC with all 3 clues */}
         {reachedNpcReady && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-            <div className="max-w-md rounded-3xl border-2 border-success/80 bg-slate-950/95 p-6 text-center shadow-[0_0_40px_rgba(34,197,94,0.35)]">
+            <div data-neon-panel className="max-w-md rounded-3xl border-2 border-success/80 bg-slate-950/95 p-6 text-center shadow-[0_0_40px_rgba(34,197,94,0.35)]">
               <p className="font-display text-xl font-black text-success">{pt.reachedNpcTitle}</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {level.clues.map((c) => (
@@ -260,6 +274,7 @@ export function DetectivePlatformer({
               <button
                 type="button"
                 onClick={onComplete}
+                data-neon-action="primary"
                 className="focus-ring mt-5 inline-flex min-h-12 items-center gap-2 rounded-2xl bg-neon px-7 font-display text-base font-black text-primary-foreground shadow-[0_0_28px_rgba(0,217,255,0.45)] transition hover:brightness-110"
               >
                 {pt.enterPuzzleBtn}
