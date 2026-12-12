@@ -16,6 +16,7 @@ import type { MissionId } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import { PlatformerScene } from "./phaser/PlatformerScene";
 import { PLATFORMER_LEVELS } from "./platformer-levels";
+import { INITIAL_OFFICE_PROGRESS, officeCopy, officeObjective, type OfficeProgress, type OfficeZone } from "./office-adventure";
 
 export function DetectivePlatformer({
   locale,
@@ -41,6 +42,9 @@ export function DetectivePlatformer({
   const [hearts, setHearts] = useState(3);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
   const [reachedNpcReady, setReachedNpcReady] = useState(false);
+  const [officeProgress, setOfficeProgress] = useState<OfficeProgress>({ ...INITIAL_OFFICE_PROGRESS });
+  const [interactionPrompt, setInteractionPrompt] = useState<string | null>(null);
+  const officeText = officeCopy[locale];
 
   useEffect(() => {
     localeRef.current = locale;
@@ -65,6 +69,8 @@ export function DetectivePlatformer({
       onHeartsChange: (h) => setHearts(h),
       onStatusBanner: (msg) => setStatusBanner(msg),
       onReadyForPuzzle: () => setReachedNpcReady(true),
+      onOfficeProgress: setOfficeProgress,
+      onInteractionPrompt: setInteractionPrompt,
     });
     sceneRef.current = scene;
 
@@ -72,6 +78,8 @@ export function DetectivePlatformer({
       type: Phaser.AUTO,
       parent,
       backgroundColor: level.bgTop,
+      // Effects use the shared playSound helper rather than Phaser's audio context.
+      audio: { noAudio: true },
       width: Math.max(320, parent.clientWidth || 800),
       height: Math.max(300, parent.clientHeight || 380),
       scale: {
@@ -164,6 +172,25 @@ export function DetectivePlatformer({
         </div>
       </div>
 
+      {missionId === 1 && (
+        <div className="space-y-2 rounded-2xl border border-sky-400/25 bg-sky-950/25 p-3">
+          <ol aria-label={locale === "ro" ? "Zonele biroului" : "Участки офиса"} className="flex flex-wrap gap-2 text-xs font-bold sm:text-sm">
+            {(["library", "ventilation", "power"] as OfficeZone[]).map((zone, index) => (
+              <li key={zone} aria-current={officeProgress.zone === zone ? "step" : undefined}
+                className={`rounded-lg border px-2.5 py-1 ${officeProgress.zone === zone ? "border-sky-300 bg-sky-400/20 text-sky-100" : "border-slate-700 text-slate-400"}`}>
+                {index + 1}. {officeText.zones[zone]}
+              </li>
+            ))}
+          </ol>
+          <p className="text-sm font-semibold text-slate-100">{officeObjective(officeProgress, locale)}</p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-slate-300">
+            <span>🔋 {officeText.battery}: {officeProgress.batteryCollected ? officeText.yes : officeText.no}</span>
+            <span className={officeProgress.powerOn ? "text-emerald-300" : "text-amber-300"}>⚡ {officeText.power}: {officeProgress.powerOn ? officeText.on : officeText.off}</span>
+            <span>★ {officeText.secret}: {officeProgress.secretFound ? "1/1" : "0/1"}</span>
+          </div>
+        </div>
+      )}
+
       {/* Hint or Status Banner */}
       {(hintBanner || statusBanner) && (
         <div
@@ -196,12 +223,20 @@ export function DetectivePlatformer({
       )}
 
       {/* Phaser 3 Side-Scrolling 2D Platformer Viewport */}
-      <div className="relative h-[320px] w-full overflow-hidden rounded-2xl border-2 border-neon/35 bg-slate-950 sm:h-[380px]">
+      <div className={`relative w-full overflow-hidden rounded-2xl border-2 border-neon/35 bg-slate-950 ${missionId === 1 ? "h-[360px] sm:h-[440px] lg:h-[480px]" : "h-[320px] sm:h-[380px]"}`}>
         <div
           ref={hostRef}
           className="size-full touch-none select-none [&>canvas]:block [&>canvas]:size-full"
           aria-label={locale === "ro" ? level.titleRo : level.titleRu}
         />
+
+        {missionId === 1 && interactionPrompt && !reachedNpcReady && (
+          <button type="button" onClick={() => sceneRef.current?.interactWithOffice()}
+            className="focus-ring absolute bottom-3 left-3 right-3 mx-auto flex min-h-12 max-w-md items-center justify-center gap-3 rounded-xl border-2 border-amber-300 bg-slate-950/95 px-4 py-2 text-sm font-black text-amber-200 shadow-lg">
+            <kbd className="rounded border border-amber-300/50 px-2 py-1">E</kbd>
+            {interactionPrompt}
+          </button>
+        )}
 
         {/* Big Overlay CTA when Detective reaches NPC with all 3 clues */}
         {reachedNpcReady && (

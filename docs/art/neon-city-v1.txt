@@ -1,0 +1,31 @@
+NEON CITY V1
+
+Asset: public/game/maps/neon-city-v1.webp (opaque city background).
+Mode: built-in image_gen; transparent_background=false.
+Style reference supplied by the user: codex-clipboard-5e3e3748-972f-4e98-99e7-2e15f4bfe5f7.png.
+Composition reference: docs/art/neon-city-v1.layout.png.
+Generated source: exec-08b74864-5fdb-48f0-8f07-13fde47c153a.png.
+
+Integration:
+- The background is rendered at WORLD_W x WORLD_H (1280 x 860).
+- Building bounds, traffic lanes, fountain, spawn and star positions in city-map-data.ts are aligned to the delivered artwork, which varies slightly from the composition guide.
+- No vehicles or people are baked into the map. Five traffic models and all existing city characters remain independent game objects.
+- The clinic is an open-roof visual cutaway in the upper center block. It is scenery; existing four missions keep their entrances.
+- Building and street names remain Phaser text, localized in Russian and Romanian, with mission completion/lock state.
+- Neon floor accents, the fountain ripple and vehicle headlights remain animated overlays.
+- Solid procedural roofs and flat procedural trees were removed so they do not cover the painted environment.
+
+FINAL PROMPT
+
+Use case: stylized-concept. Asset type: production opaque background map for the playable 2D browser game Escape Lab.
+Input image 1 is ONLY the visual style reference (Neon Dice cyberpunk city map). Input image 2 is the STRICT GEOMETRY AND COMPOSITION GUIDE. Repaint image 2 in the richly detailed nighttime style of image 1. The final image must retain image 2's LANDSCAPE aspect ratio 1280:860 and EXACT normalized building footprints, road locations, widths and central park. Do not copy image 1's portrait layout.
+Camera: perfectly straight overhead, orthographic top-down 2D tactical city map. No perspective horizon, no isometric rotation. Dense detailed hand-painted cyberpunk architecture, layered industrial roof textures, ducts, HVAC fans, cables, roof panels, tiled sidewalks, warm amber streetlights, cyan and magenta neon strips, small planted planters. Dark blue-black asphalt with subtle wet reflections, bright but restrained neon. High readability for moving game characters at small scale. Sophisticated detailed cyberpunk tabletop map finish similar to the reference, not simple flat vector rectangles.
+GEOMETRY in a 1280x860 coordinate system:
+- Only two vertical straight road corridors x=370..446 and x=820..896, full height. Only two horizontal straight road corridors y=246..322 and y=536..612, full width. Keep the entire road rectangles unobstructed, no medians, vehicles or street furniture. Four intersections at those crossings; add zebra crossings exactly around those intersections. Road lane centers at x392/422/842/872 and y268/298/558/588. Do not add any extra road through blocks.
+- Eight rectangular building structures entirely INSIDE these bounds (x,y,width,height): top left cyber office (70,55,250,150), top center MEDICAL CLINIC (495,55,265,145), top right server facility (940,55,260,150), middle left library (70,340,245,165), middle right bank (945,340,255,165), lower left technology laboratory (70,645,255,155), lower center arcade (495,650,265,150), lower right security headquarters (940,645,260,155).
+- The MEDICAL CLINIC must visibly have an OPEN ROOF CUTAWAY INTERIOR inside its rectangle: reception desk, mint-white tiled floor, two examination rooms with beds, small medical monitors, storage cabinets, glass partitions, illuminated cyan medical-cross symbol. It is recognizable at top center and lit warmly inside. All other buildings have solid overhead industrial roofs and subtle facade depth.
+- Reserve each building's lower 30px strip as a dark clean empty illuminated sign panel for separately rendered localized text. Do not render any lettering there.
+- Center block remains an OPEN walkable public plaza/park x454..812,y330..528, exactly as in guide: central cross-shaped broad stone paths x606..654 and y405..445, round blue fountain centered exactly (630,425), radius34. Four low garden beds and small trees tucked off the paths. Keep the south central path near (630,475) empty for the player spawn. The central park is not a building and not an enclosed interior.
+- All space outside buildings/roads/fountain remains a continuous accessible open sidewalk, especially at (200,235),(1065,235),(205,615),(1065,615),(340,455); no walls, fences, crates, vehicles or trees blocking those spots. Ground ornaments should be visually flat.
+Lighting: pools of warm gold light on sidewalks, cyan/teal clinic and office accents, magenta/blue arcade/library accents, red-magenta security HQ accents, matching soft pavement reflections. Nighttime but detailed visible shadows, avoid black crushed areas.
+NO cars, NO people, NO characters, NO street crowds, NO baked-in NPCs; these are added as animated sprites by the game. No words, letters, place names, numbers, logos, advertisements, labels, UI panels, compass, grid, borders, title card, watermark. Use only graphic neon symbols and empty sign panels. No bars, nightclubs or weapons. Full bleed landscape map. Geometry fidelity to input image 2 is more important than extra props.

@@ -1,0 +1,25 @@
+{
+  "orientation": "front-up",
+  "models": {
+    "blue-coupe": {
+      "textureKey": "city-car-blue-coupe-v1",
+      "imageUrl": "/game/sprites/city-car-blue-coupe-v1.png"
+    },
+    "yellow-taxi": {
+      "textureKey": "city-car-yellow-taxi-v1",
+      "imageUrl": "/game/sprites/city-car-yellow-taxi-v1.png"
+    },
+    "white-sedan": {
+      "textureKey": "city-car-white-sedan-v1",
+      "imageUrl": "/game/sprites/city-car-white-sedan-v1.png"
+    },
+    "green-hatchback": {
+      "textureKey": "city-car-green-hatchback-v1",
+      "imageUrl": "/game/sprites/city-car-green-hatchback-v1.png"
+    },
+    "ambulance": {
+      "textureKey": "city-car-ambulance-v1",
+      "imageUrl": "/game/sprites/city-car-ambulance-v1.png"
+    }
+  }
+}

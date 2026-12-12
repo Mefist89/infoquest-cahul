@@ -2,11 +2,13 @@ import Phaser from "phaser";
 
 import cityBoyAnimations from "../../../../../public/game/sprites/city-boy-topdown-v1.animations.json";
 import cityTeamSprites from "../../../../../public/game/sprites/city-team-topdown-v1.json";
+import cityTrafficSprites from "../../../../../public/game/sprites/city-traffic-v1.json";
 import { playSound } from "@/features/sound/play-sound";
 import {
   CITY_BUILDINGS,
+  CITY_FOUNTAIN,
+  CITY_ROADS,
   MISSION_NPCS,
-  PARK_TREES,
   STREET_STARS,
   WORLD_H,
   WORLD_W,
@@ -32,6 +34,7 @@ export type CityBridge = {
 
 type CarSpriteEntry = {
   sprite: Phaser.Physics.Arcade.Image;
+  headlights: Phaser.GameObjects.Ellipse;
   axis: "h" | "v";
   dir: 1 | -1;
   speed: number;
@@ -61,8 +64,7 @@ const MISSION_CHARACTERS: Partial<Record<MissionId, CityCharacter>> = {
 
 const PLAYER_SPEED = 220;
 const NPC_INTERACT_DIST = 82;
-const FOUNTAIN_X = 630;
-const FOUNTAIN_Y = 425;
+const NEON_CITY_TEXTURE = "neon-city-v1";
 
 type PlayerDirection = keyof typeof cityBoyAnimations.directions;
 
@@ -101,15 +103,12 @@ export class CityScene extends Phaser.Scene {
   private npcVisuals: NpcVisualEntry[] = [];
   private cityCharacters: CityCharacterEntry[] = [];
   private buildingGraphics!: Phaser.GameObjects.Graphics;
+  private neonPools: Phaser.GameObjects.Ellipse[] = [];
+  private streetLabels: { text: Phaser.GameObjects.Text; ru: string; ro: string }[] = [];
   private buildingLabels: {
-    missionId?: MissionId;
     labelRu?: string;
     labelRo?: string;
     trimColor: string;
-    bx: number;
-    by: number;
-    bw: number;
-    bh: number;
     text: Phaser.GameObjects.Text;
   }[] = [];
   private fountainRipple!: Phaser.GameObjects.Arc;
@@ -126,6 +125,7 @@ export class CityScene extends Phaser.Scene {
   }
 
   preload() {
+    this.load.image(NEON_CITY_TEXTURE, "/game/maps/neon-city-v1.webp");
     this.load.atlas(
       cityBoyAnimations.textureKey,
       "/game/sprites/city-boy-topdown-v1.png",
@@ -134,19 +134,22 @@ export class CityScene extends Phaser.Scene {
     for (const character of Object.values(cityTeamSprites.characters)) {
       this.load.atlas(character.textureKey, character.imageUrl, character.atlasUrl);
     }
+    for (const car of Object.values(cityTrafficSprites.models)) {
+      this.load.image(car.textureKey, car.imageUrl);
+    }
   }
 
   create() {
     const initialCars = createInitialCars();
-    ensureEscapePhaserTextures(this, initialCars);
+    ensureEscapePhaserTextures(this);
 
     this.physics.world.setBounds(20, 20, WORLD_W - 40, WORLD_H - 40);
 
-    // 1. Static Ground, Roads, Central Park, Crosswalks
+    // 1. Detailed nighttime city, aligned with the shared collision geometry.
     this.drawCityGround();
 
     // Animated fountain water ripple
-    this.fountainRipple = this.add.circle(FOUNTAIN_X, FOUNTAIN_Y, 10, 0x000000, 0);
+    this.fountainRipple = this.add.circle(CITY_FOUNTAIN.x, CITY_FOUNTAIN.y, 10, 0x000000, 0);
     this.fountainRipple.setStrokeStyle(2.5, 0x7dd3fc, 0.85);
     this.fountainRipple.setDepth(5);
 
@@ -157,7 +160,9 @@ export class CityScene extends Phaser.Scene {
       this.physics.add.existing(zone, true);
       colliders.add(zone);
     }
-    const fountainBox = this.add.rectangle(FOUNTAIN_X, FOUNTAIN_Y, 56, 56, 0x000000, 0);
+    const fountainBox = this.add.rectangle(
+      CITY_FOUNTAIN.x, CITY_FOUNTAIN.y, CITY_FOUNTAIN.bodySize, CITY_FOUNTAIN.bodySize, 0x000000, 0,
+    );
     this.physics.add.existing(fountainBox, true);
     colliders.add(fountainBox);
 
@@ -188,15 +193,22 @@ export class CityScene extends Phaser.Scene {
       });
     }
 
-    // 5. Moving Retro Traffic Cars
+    // 5. Top-down traffic: source sprites face up; rotate them into their lane.
     const carsGroup = this.physics.add.group({ allowGravity: false });
-    initialCars.forEach((c, idx) => {
-      const spr = this.physics.add.image(c.x, c.y, `traffic-car-${idx}`);
+    initialCars.forEach((c) => {
+      const model = cityTrafficSprites.models[c.model];
+      const spr = this.physics.add.image(c.x, c.y, model.textureKey);
+      spr.setDisplaySize(c.axis === "h" ? c.h : c.w, c.axis === "h" ? c.w : c.h);
+      spr.setAngle(c.axis === "h" ? (c.dir === 1 ? 90 : -90) : (c.dir === 1 ? 180 : 0));
       spr.setDepth(18);
       spr.setImmovable(true);
-      spr.setBodySize(c.w - 4, c.h - 4);
       carsGroup.add(spr);
-      this.cars.push({ sprite: spr, axis: c.axis, dir: c.dir, speed: c.speed });
+      // Arcade bodies do not rotate with their sprite. Size the centered body
+      // in world axes and convert back to the scaled texture's coordinates.
+      spr.setBodySize((c.w - 4) / spr.scaleX, (c.h - 4) / spr.scaleY, true);
+      const headlights = this.add.ellipse(c.x, c.y, 24, 38, 0xfef3c7, 0.15)
+        .setAngle(spr.angle).setBlendMode(Phaser.BlendModes.ADD).setDepth(17);
+      this.cars.push({ sprite: spr, headlights, axis: c.axis, dir: c.dir, speed: c.speed });
     });
 
     // 6. Mission NPCs with pulsing halos, badges & click handlers
@@ -260,7 +272,7 @@ export class CityScene extends Phaser.Scene {
     }
 
     // A schoolmate outside the school, alongside the three mission mentors.
-    this.addCityCharacter("schoolgirl", 340, 455);
+    this.addCityCharacter("schoolgirl", 740, 420);
 
     // 7. Animated city boy, with a fixed ground footprint under his feet.
     for (const [direction, animation] of Object.entries(cityBoyAnimations.directions)) {
@@ -344,47 +356,31 @@ export class CityScene extends Phaser.Scene {
       );
     });
 
-    // 8. Retro 3D-Offset Building Rooftops + Park Trees (rendered above street level!)
+    // 8. Localized neon signs and mission-state outlines above the painted map.
     this.buildingGraphics = this.add.graphics();
     this.buildingGraphics.setDepth(32);
 
     for (const b of CITY_BUILDINGS) {
       const label = this.bridge.locale === "ro" ? b.labelRo : b.labelRu;
       const text = this.add
-        .text(b.x + b.w / 2, b.y + b.h / 2, label ?? "", {
+        .text(b.x + b.w / 2, b.y + b.h - 17, label ?? "", {
           fontFamily: "system-ui, sans-serif",
-          fontSize: "15px",
+          fontSize: "14px",
           fontStyle: "900",
           color: b.trimColor,
-          backgroundColor: "#020617cc",
-          padding: { x: 10, y: 5 },
+          backgroundColor: "#020617dd",
+          padding: { x: 8, y: 3 },
         })
         .setOrigin(0.5)
-        .setDepth(36);
+        .setDepth(36)
+        .setShadow(0, 0, b.trimColor, 8, true, true);
 
       this.buildingLabels.push({
-        missionId: b.missionId,
         labelRu: b.labelRu,
         labelRo: b.labelRo,
         trimColor: b.trimColor,
-        bx: b.x,
-        by: b.y,
-        bw: b.w,
-        bh: b.h,
         text,
       });
-    }
-
-    // Park & Sidewalk Trees
-    const treesG = this.add.graphics();
-    treesG.setDepth(38);
-    for (const [tx, ty, tr] of PARK_TREES) {
-      treesG.fillStyle(0x000000, 0.35);
-      treesG.fillCircle(tx + 4, ty + 5, tr);
-      treesG.fillStyle(0x065f46, 1);
-      treesG.fillCircle(tx, ty, tr);
-      treesG.fillStyle(0x10b981, 1);
-      treesG.fillCircle(tx - tr * 0.22, ty - tr * 0.22, tr * 0.62);
     }
 
     // 9. GTA-Style Screen-Fixed Corner Mini-Map Radar
@@ -500,7 +496,7 @@ export class CityScene extends Phaser.Scene {
       }
     }
     this.playerShadow.setPosition(this.player.x, this.player.y - 2);
-    // Feet determine overlap order, above the building fronts and below trees.
+    // Feet determine overlap order above the painted city backdrop.
     this.player.setDepth(33 + this.player.y / WORLD_H);
   }
 
@@ -519,6 +515,7 @@ export class CityScene extends Phaser.Scene {
   private refreshVisualLabels() {
     const loc = this.bridge.locale;
     this.radarTitle.setText(escapeLabCopy[loc].city.radarTitle);
+    for (const label of this.streetLabels) label.text.setText(label[loc]);
 
     for (const nv of this.npcVisuals) {
       const done = this.bridge.completedMissions.has(nv.npc.missionId);
@@ -533,75 +530,34 @@ export class CityScene extends Phaser.Scene {
   }
 
   private drawCityGround() {
-    const g = this.add.graphics();
-    g.setDepth(1);
+    this.add.image(0, 0, NEON_CITY_TEXTURE)
+      .setOrigin(0).setDisplaySize(WORLD_W, WORLD_H).setDepth(1);
 
-    // Sidewalk base
-    g.fillStyle(0x1b2438, 1);
-    g.fillRect(0, 0, WORLD_W, WORLD_H);
-
-    // Subtle paving grid
-    g.lineStyle(1, 0x94a3b8, 0.08);
-    for (let x = 0; x <= WORLD_W; x += 32) g.lineBetween(x, 0, x, WORLD_H);
-    for (let y = 0; y <= WORLD_H; y += 32) g.lineBetween(0, y, WORLD_W, y);
-
-    // Central Cyber Park
-    g.fillStyle(0x0e3a2d, 1);
-    g.fillRect(454, 330, 358, 198);
-    g.lineStyle(2, 0x34d399, 1);
-    g.strokeRect(454, 330, 358, 198);
-
-    // Stone cross walkways
-    g.fillStyle(0x26334d, 1);
-    g.fillRect(606, 330, 48, 198);
-    g.fillRect(454, 405, 358, 40);
-
-    // Fountain basin
-    g.fillStyle(0x1e293b, 1);
-    g.fillCircle(FOUNTAIN_X, FOUNTAIN_Y, 34);
-    g.fillStyle(0x0284c7, 1);
-    g.fillCircle(FOUNTAIN_X, FOUNTAIN_Y, 28);
-    g.fillStyle(0xe0f2fe, 1);
-    g.fillCircle(FOUNTAIN_X, FOUNTAIN_Y, 5);
-
-    // Asphalt avenues
-    g.fillStyle(0x111827, 1);
-    g.fillRect(0, 246, WORLD_W, 76);
-    g.fillRect(0, 536, WORLD_W, 76);
-    g.fillRect(370, 0, 76, WORLD_H);
-    g.fillRect(820, 0, 76, WORLD_H);
-
-    // Curb borders
-    g.lineStyle(2, 0x475569, 1);
-    for (const ry of [246, 322, 536, 612]) g.lineBetween(0, ry, WORLD_W, ry);
-    for (const rx of [370, 446, 820, 896]) g.lineBetween(rx, 0, rx, WORLD_H);
-
-    // Yellow dashed lane centerlines
-    g.fillStyle(0xfacc15, 1);
-    for (let x = 8; x < WORLD_W; x += 34) {
-      g.fillRect(x, 283, 18, 3);
-      g.fillRect(x, 573, 18, 3);
-    }
-    for (let y = 8; y < WORLD_H; y += 34) {
-      g.fillRect(407, y, 3, 18);
-      g.fillRect(857, y, 3, 18);
+    // Text remains separate from the artwork so both supported locales stay crisp.
+    for (const street of [
+      { x: 660, y: 274, angle: 0, ru: "ПРОСПЕКТ НЕОН", ro: "BULEVARDUL NEON" },
+      { x: 660, y: 574, angle: 0, ru: "МЕДИА-АВЕНЮ", ro: "BULEVARDUL MEDIA" },
+      { x: 420, y: 426, angle: -90, ru: "УЛИЦА ОРИОН", ro: "STRADA ORION" },
+      { x: 894, y: 426, angle: -90, ru: "УЛИЦА АВРОРА", ro: "STRADA AURORA" },
+    ]) {
+      const text = this.add.text(street.x, street.y, street[this.bridge.locale], {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "10px",
+        fontStyle: "700",
+        color: "#cbd5e1",
+        stroke: "#0f172a",
+        strokeThickness: 3,
+      }).setOrigin(0.5).setAngle(street.angle).setAlpha(0.72).setDepth(3);
+      this.streetLabels.push({ text, ru: street.ru, ro: street.ro });
     }
 
-    // White zebra crosswalks
-    g.fillStyle(0xe2e8f0, 0.72);
-    for (const [ix0, iy0] of [
-      [370, 246],
-      [820, 246],
-      [370, 536],
-      [820, 536],
-    ] as const) {
-      for (let s = 0; s < 5; s += 1) {
-        const off = 8 + s * 14;
-        g.fillRect(ix0 - 16, iy0 + off, 12, 7);
-        g.fillRect(ix0 + 80, iy0 + off, 12, 7);
-        g.fillRect(ix0 + off, iy0 - 16, 7, 12);
-        g.fillRect(ix0 + off, iy0 + 80, 7, 12);
-      }
+    for (const building of CITY_BUILDINGS) {
+      const pool = this.add.ellipse(
+        building.x + building.w / 2,
+        building.y + building.h + 12,
+        140, 42, hexNum(building.trimColor), 1,
+      ).setAlpha(0.06).setBlendMode(Phaser.BlendModes.ADD).setDepth(2);
+      this.neonPools.push(pool);
     }
   }
 
@@ -693,7 +649,7 @@ export class CityScene extends Phaser.Scene {
     }
     this.updatePlayerAnimation(ix, iy, mag > 0.01);
 
-    // 2. Move retro traffic cars along avenues
+    // 2. Move traffic cars along avenues
     for (const c of this.cars) {
       if (c.axis === "h") {
         c.sprite.x += c.dir * c.speed * dt;
@@ -704,6 +660,14 @@ export class CityScene extends Phaser.Scene {
         if (c.dir === 1 && c.sprite.y > WORLD_H + 60) c.sprite.y = -60;
         if (c.dir === -1 && c.sprite.y < -60) c.sprite.y = WORLD_H + 60;
       }
+    }
+
+    for (const car of this.cars) {
+      const offset = car.sprite.displayHeight / 2 + 8;
+      car.headlights.setPosition(
+        car.sprite.x + (car.axis === "h" ? car.dir * offset : 0),
+        car.sprite.y + (car.axis === "v" ? car.dir * offset : 0),
+      );
     }
 
     // 3. NPC Proximity + Halo Pulse
@@ -756,96 +720,41 @@ export class CityScene extends Phaser.Scene {
       this.compass.setVisible(false);
     }
 
-    // 5. Render Classic Retro GTA 3D-Offset Building Rooftops
-    this.draw3DBuildings();
+    // 5. Animate neon accents and mission-state signs.
+    this.updateBuildingLights();
 
     // 6. Render GTA-Style Top-Right Mini-Map Radar
     this.drawMiniMapRadar();
   }
 
-  private draw3DBuildings() {
+  private updateBuildingLights() {
     const g = this.buildingGraphics;
     g.clear();
-    const cam = this.cameras.main;
-    const camCX = cam.scrollX + cam.width / 2;
-    const camCY = cam.scrollY + cam.height / 2;
 
-    CITY_BUILDINGS.forEach((b, idx) => {
-      const cx = b.x + b.w / 2;
-      const cy = b.y + b.h / 2;
-      const offX = clamp((cx - camCX) * 0.045, -14, 14);
-      const offY = clamp((cy - camCY) * 0.045, -14, 14);
-      const rx = b.x + offX;
-      const ry = b.y + offY;
-
-      // Extruded walls
-      g.fillStyle(hexNum(b.wallColor), 1);
-      g.fillRect(b.x, b.y, b.w, b.h);
-      g.fillPoints(
-        [
-          { x: b.x, y: b.y },
-          { x: rx, y: ry },
-          { x: rx + b.w, y: ry },
-          { x: b.x + b.w, y: b.y },
-        ],
-        true,
-      );
-      g.fillPoints(
-        [
-          { x: b.x, y: b.y + b.h },
-          { x: rx, y: ry + b.h },
-          { x: rx + b.w, y: ry + b.h },
-          { x: b.x + b.w, y: b.y + b.h },
-        ],
-        true,
-      );
-      g.fillPoints(
-        [
-          { x: b.x, y: b.y },
-          { x: rx, y: ry },
-          { x: rx, y: ry + b.h },
-          { x: b.x, y: b.y + b.h },
-        ],
-        true,
-      );
-      g.fillPoints(
-        [
-          { x: b.x + b.w, y: b.y },
-          { x: rx + b.w, y: ry },
-          { x: rx + b.w, y: ry + b.h },
-          { x: b.x + b.w, y: b.y + b.h },
-        ],
-        true,
-      );
-
+    CITY_BUILDINGS.forEach((b, index) => {
       const done = b.missionId ? this.bridge.completedMissions.has(b.missionId) : false;
       const locked = b.missionId === 4 && !this.bridge.bossUnlocked;
+      const color = done ? 0x22c55e : hexNum(b.trimColor);
 
-      // Rooftop
-      g.fillStyle(hexNum(b.roofColor), 1);
-      g.fillRect(rx, ry, b.w, b.h);
-      g.fillStyle(0xffffff, 0.06);
-      g.fillRect(rx + 16, ry + 16, b.w - 32, b.h - 32);
-
-      // Neon roof trim
-      g.lineStyle(b.missionId ? 3.5 : 2, done ? 0x22c55e : hexNum(b.trimColor), 1);
-      g.strokeRect(rx + 1, ry + 1, b.w - 2, b.h - 2);
-
-      // Pulsing red shield around Boss HQ while locked
-      if (locked) {
-        g.lineStyle(4, 0xfb7185, 0.45 + Math.sin(this.elapsed * 6) * 0.35);
-        g.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
+      // Only accent the artwork; solid procedural roofs would hide the clinic.
+      g.lineStyle(1, color, 0.22);
+      g.strokeRect(b.x, b.y, b.w, b.h);
+      if (done || locked) {
+        g.lineStyle(3, locked ? 0xfb7185 : 0x22c55e,
+          0.35 + Math.sin(this.elapsed * (locked ? 4 : 2)) * 0.12);
+        g.strokeRoundedRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8, 4);
       }
 
-      // Keep rooftop neon label aligned with 3D roof offset
-      const lbl = this.buildingLabels[idx];
-      if (lbl) {
-        const raw = this.bridge.locale === "ro" ? lbl.labelRo : lbl.labelRu;
-        const formatted = raw ? (done ? `✓ ${raw}` : locked ? `🔒 ${raw}` : raw) : "";
-        lbl.text.setPosition(rx + b.w / 2, ry + b.h / 2);
-        lbl.text.setText(formatted);
-        lbl.text.setColor(done ? "#4ade80" : lbl.trimColor);
+      const label = this.buildingLabels[index];
+      if (label) {
+        const raw = this.bridge.locale === "ro" ? label.labelRo : label.labelRu;
+        label.text.setText(raw ? (done ? `✓ ${raw}` : locked ? `🔒 ${raw}` : raw) : "");
+        label.text.setColor(done ? "#4ade80" : label.trimColor);
       }
+    });
+
+    this.neonPools.forEach((pool, index) => {
+      pool.setAlpha(0.055 + Math.sin(this.elapsed * 1.4 + index * 0.8) * 0.015);
     });
   }
 
@@ -869,10 +778,9 @@ export class CityScene extends Phaser.Scene {
 
     // Roads
     g.fillStyle(0x334155, 1);
-    g.fillRect(mx, my + 246 * sy, mapW, 76 * sy);
-    g.fillRect(mx, my + 536 * sy, mapW, 76 * sy);
-    g.fillRect(mx + 370 * sx, my, 76 * sx, mapH);
-    g.fillRect(mx + 820 * sx, my, 76 * sx, mapH);
+    for (const road of CITY_ROADS) {
+      g.fillRect(mx + road.x * sx, my + road.y * sy, road.w * sx, road.h * sy);
+    }
 
     // Buildings
     for (const b of CITY_BUILDINGS) {

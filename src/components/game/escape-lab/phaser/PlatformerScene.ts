@@ -6,6 +6,8 @@ import { playSound } from "@/features/sound/play-sound";
 import type { MissionId } from "../city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "../escape-lab-copy";
 import { PLATFORMER_LEVELS, type PlatformerLevel } from "../platformer-levels";
+import { canFinishOffice, type OfficeProgress } from "../office-adventure";
+import { OfficeAdventure } from "./OfficeAdventure";
 import { ensureEscapePhaserTextures } from "./phaser-textures";
 
 export type PlatformerBridge = {
@@ -15,6 +17,8 @@ export type PlatformerBridge = {
   onHeartsChange: (hearts: number) => void;
   onStatusBanner: (msg: string) => void;
   onReadyForPuzzle: () => void;
+  onOfficeProgress?: (progress: OfficeProgress) => void;
+  onInteractionPrompt?: (prompt: string | null) => void;
 };
 
 type MovingPlatEntry = {
@@ -27,6 +31,8 @@ type MovingPlatEntry = {
   speed: number;
   prevX: number;
   prevY: number;
+  motionTime: number;
+  requiresPower: boolean;
 };
 
 type BotEntry = {
@@ -64,7 +70,7 @@ const STOMP_BOUNCE_V = -440;
 
 type PlayerAnimation = keyof typeof playerAnimations.animations;
 type JumpAnimation = "jump" | "double-jump";
-type PlatformerCharacter = keyof typeof teamSprites.characters;
+type PlatformerCharacter = Exclude<keyof typeof teamSprites.characters, "schoolgirl">;
 
 const MISSION_CHARACTERS: Partial<Record<MissionId, PlatformerCharacter>> = {
   1: "woman-purple",
@@ -82,7 +88,9 @@ export class PlatformerScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private airborneAnimation: JumpAnimation = "jump";
   private hurtAnimationTime = 0;
-  private checkpointFlag!: Phaser.GameObjects.Image;
+  private checkpointFlags: { x: number; y: number; sprite: Phaser.GameObjects.Image }[] = [];
+  private lastCheckpointIndex = -1;
+  private office: OfficeAdventure | null = null;
   private npcBadgeBg!: Phaser.GameObjects.Rectangle;
   private npcBadgeTxt!: Phaser.GameObjects.Text;
   private radarArrow!: Phaser.GameObjects.Image;
@@ -94,6 +102,7 @@ export class PlatformerScene extends Phaser.Scene {
     d: Phaser.Input.Keyboard.Key;
     w: Phaser.Input.Keyboard.Key;
     space: Phaser.Input.Keyboard.Key;
+    e: Phaser.Input.Keyboard.Key;
   };
   private touchControls = { left: false, right: false };
   private jumpQueued = 0;
@@ -101,7 +110,6 @@ export class PlatformerScene extends Phaser.Scene {
   private jumpsLeft = 2;
   private invuln = 0;
   private hearts = 3;
-  private checkpointReached = false;
   private respawn = { x: 70, y: 360 };
   private won = false;
   private radarActive = false;
@@ -129,11 +137,9 @@ export class PlatformerScene extends Phaser.Scene {
       "/game/sprites/city-boy-platformer-v1.png",
       "/game/sprites/city-boy-platformer-v1.json",
     );
-    const characters: PlatformerCharacter[] = ["schoolgirl"];
     const mentor = MISSION_CHARACTERS[this.bridge.missionId];
-    if (mentor) characters.push(mentor);
-    for (const character of characters) {
-      const asset = teamSprites.characters[character];
+    if (mentor) {
+      const asset = teamSprites.characters[mentor];
       this.load.atlas(asset.textureKey, asset.imageUrl, asset.atlasUrl);
     }
   }
@@ -162,15 +168,6 @@ export class PlatformerScene extends Phaser.Scene {
       const zone = this.add.rectangle(p.x + p.w / 2, p.y + p.h / 2, p.w, p.h, 0x000000, 0);
       this.physics.add.existing(zone, true);
       staticPlatforms.add(zone);
-    }
-
-    // A schoolmate on the safe starting floor in every mission.
-    const startingFloor = lv.platforms.find((p) =>
-      p.style === "floor" && lv.spawn.x >= p.x && lv.spawn.x <= p.x + p.w,
-    );
-    if (startingFloor) {
-      const x = Math.min(lv.spawn.x + 78, startingFloor.x + startingFloor.w - 24);
-      this.addTeamCharacter("schoolgirl", x, startingFloor.y);
     }
 
     // 3. Moving Lift Platforms
@@ -202,6 +199,8 @@ export class PlatformerScene extends Phaser.Scene {
         speed: mp.speed,
         prevX: mp.x + mp.w / 2,
         prevY: mp.y + mp.h / 2,
+        motionTime: 0,
+        requiresPower: mp.requiresPower ?? false,
       });
     }
 
@@ -214,9 +213,10 @@ export class PlatformerScene extends Phaser.Scene {
     }
 
     // 5. Checkpoint Flag
-    this.checkpointFlag = this.add
-      .image(lv.checkpoint.x + 14, lv.checkpoint.y + 26, "flag-idle")
-      .setDepth(10);
+    for (const checkpoint of lv.checkpoints ?? [lv.checkpoint]) {
+      const sprite = this.add.image(checkpoint.x + 14, checkpoint.y + 26, "flag-idle").setDepth(10);
+      this.checkpointFlags.push({ ...checkpoint, sprite });
+    }
 
     // 6. Pulsing Lasers
     for (const lz of lv.lasers) {
@@ -340,6 +340,22 @@ export class PlatformerScene extends Phaser.Scene {
     this.player.setCollideWorldBounds(false);
     this.playPlayerAnimation("idle");
 
+    if (lv.missionId === 1) {
+      this.office = new OfficeAdventure(this, this.player, this.bridge.locale, {
+        onProgress: (progress) => {
+          this.bridge.onOfficeProgress?.(progress);
+          this.refreshNpcBadge(progress.powerOn);
+        },
+        onPrompt: (prompt) => this.bridge.onInteractionPrompt?.(prompt),
+        onMessage: (message) => this.bridge.onStatusBanner(message),
+        onSecret: () => {
+          this.hearts = 3;
+          this.bridge.onHeartsChange(this.hearts);
+          this.spawnSparks(this.player.x, this.player.y, 0xfacc15, 22);
+        },
+      });
+    }
+
     // Golden Clue Radar Arrow (activated on Hint or early NPC visit)
     this.radarArrow = this.add
       .image(this.player.x, this.player.y - 34, "compass-arrow")
@@ -404,6 +420,7 @@ export class PlatformerScene extends Phaser.Scene {
         d: kb.addKey(Phaser.Input.Keyboard.KeyCodes.D),
         w: kb.addKey(Phaser.Input.Keyboard.KeyCodes.W),
         space: kb.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
+        e: kb.addKey(Phaser.Input.Keyboard.KeyCodes.E),
       };
     }
 
@@ -420,10 +437,24 @@ export class PlatformerScene extends Phaser.Scene {
 
   public activateHintRadar() {
     this.radarActive = true;
+    this.office?.hint();
+  }
+
+  public interactWithOffice() {
+    if (this.won || !this.ready) return;
+    this.office?.interact();
   }
 
   public setLocale(locale: EscapeLocale) {
     this.bridge.locale = locale;
+    this.office?.setLocale(locale);
+  }
+
+  private refreshNpcBadge(powerOn = this.office?.progress.powerOn ?? true) {
+    const count = this.collectedIds.size;
+    const ready = count >= this.level.clues.length && powerOn;
+    this.npcBadgeBg.setFillStyle(ready ? 0x22c55e : 0xfacc15, 1);
+    this.npcBadgeTxt.setText(ready ? "✓ GO!" : `${count}/3 🔍`);
   }
 
   private applyResponsiveZoom() {
@@ -587,6 +618,7 @@ export class PlatformerScene extends Phaser.Scene {
     const lv = this.level;
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const copy = escapeLabCopy[this.bridge.locale].platformer;
+    this.office?.update(dt);
 
     for (const character of this.teamCharacters) {
       character.setFlipX(this.player.x < character.x);
@@ -596,7 +628,8 @@ export class PlatformerScene extends Phaser.Scene {
     for (const mp of this.movingPlats) {
       mp.prevX = mp.rect.x;
       mp.prevY = mp.rect.y;
-      const wave = 0.5 - 0.5 * Math.cos(this.elapsed * mp.speed);
+      if (!mp.requiresPower || this.office?.progress.powerOn) mp.motionTime += dt;
+      const wave = 0.5 - 0.5 * Math.cos(mp.motionTime * mp.speed);
       const nx = mp.baseX + mp.dx * wave;
       const ny = mp.baseY + mp.dy * wave;
       mp.rect.setPosition(nx, ny);
@@ -605,7 +638,7 @@ export class PlatformerScene extends Phaser.Scene {
       const dx = nx - mp.prevX;
       const dy = ny - mp.prevY;
       const standingOn =
-        body.blocked.down &&
+        (body.blocked.down || body.touching.down) && body.velocity.y >= 0 &&
         Math.abs(this.player.y + 20 - (ny - mp.rect.height / 2)) < 14 &&
         Math.abs(this.player.x - nx) < mp.rect.width / 2 + 12;
       if (standingOn) {
@@ -618,6 +651,7 @@ export class PlatformerScene extends Phaser.Scene {
     if (!this.won) {
       let dir = (this.touchControls.right ? 1 : 0) - (this.touchControls.left ? 1 : 0);
       if (this.keys) {
+        if (Phaser.Input.Keyboard.JustDown(this.keys.e)) this.interactWithOffice();
         if (this.keys.left.isDown || this.keys.a.isDown) dir -= 1;
         if (this.keys.right.isDown || this.keys.d.isDown) dir += 1;
         if (
@@ -685,18 +719,18 @@ export class PlatformerScene extends Phaser.Scene {
       }
 
       // 3. Checkpoint Flag
-      if (
-        !this.checkpointReached &&
-        Math.abs(this.player.x - lv.checkpoint.x) < 36 &&
-        Math.abs(this.player.y - (lv.checkpoint.y + 26)) < 58
-      ) {
-        this.checkpointReached = true;
-        this.respawn = { x: lv.checkpoint.x, y: lv.checkpoint.y };
-        this.checkpointFlag.setTexture("flag-done");
-        playSound("correct");
-        this.spawnSparks(lv.checkpoint.x, lv.checkpoint.y, 0x22c55e, 16);
-        this.floatText(lv.checkpoint.x, lv.checkpoint.y - 16, "CHECKPOINT! 🚩", "#4ade80");
-        this.bridge.onStatusBanner(copy.checkpointToast);
+      for (const [index, checkpoint] of this.checkpointFlags.entries()) {
+        if (index > this.lastCheckpointIndex &&
+          Math.abs(this.player.x - checkpoint.x) < 36 &&
+          Math.abs(this.player.y - (checkpoint.y + 26)) < 58) {
+          this.lastCheckpointIndex = index;
+          this.respawn = { x: checkpoint.x, y: checkpoint.y };
+          for (const earlier of this.checkpointFlags.slice(0, index + 1)) earlier.sprite.setTexture("flag-done");
+          playSound("correct");
+          this.spawnSparks(checkpoint.x, checkpoint.y, 0x22c55e, 16);
+          this.floatText(checkpoint.x, checkpoint.y - 16, "CHECKPOINT! 🚩", "#4ade80");
+          this.bridge.onStatusBanner(copy.checkpointToast);
+        }
       }
 
       // 4. Collectible Detective Clues
@@ -719,10 +753,10 @@ export class PlatformerScene extends Phaser.Scene {
           this.bridge.onCluesChange(list);
 
           const allFound = list.length >= lv.clues.length;
-          this.npcBadgeBg.setFillStyle(allFound ? 0x22c55e : 0xfacc15, 1);
-          this.npcBadgeTxt.setText(allFound ? "✓ GO!" : `${list.length}/3 🔍`);
+          this.refreshNpcBadge();
           if (allFound) {
-            this.bridge.onStatusBanner(copy.allCluesReady);
+            if (this.office && !this.office.progress.powerOn) this.office.hint();
+            else this.bridge.onStatusBanner(copy.allCluesReady);
           }
         }
       }
@@ -771,7 +805,8 @@ export class PlatformerScene extends Phaser.Scene {
         lv.npc.y + 22,
       );
       if (npcDist < 54) {
-        if (this.collectedIds.size >= lv.clues.length) {
+        if (this.collectedIds.size >= lv.clues.length &&
+          (!this.office || canFinishOffice(this.office.progress, this.collectedIds.size))) {
           this.won = true;
           body.setVelocity(0, 0);
           playSound("correct");
@@ -801,6 +836,8 @@ export class PlatformerScene extends Phaser.Scene {
             ty = clue.y;
           }
         }
+        const officeTarget = this.office?.hintTarget;
+        if (officeTarget) { tx = officeTarget.x; ty = officeTarget.y; }
         const ang = Math.atan2(ty - this.player.y, tx - this.player.x);
         this.radarArrow
           .setVisible(true)

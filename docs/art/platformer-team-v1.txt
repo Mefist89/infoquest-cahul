@@ -2,7 +2,7 @@ Generator: built-in image_gen
 Assets: public/game/sprites/team-{schoolgirl,woman-navy,woman-purple,man-green}-platformer-v1.png + .json atlases
 Manifest: public/game/sprites/platformer-team-v1.json
 Six-frame side-view idle loops, 3 columns x 2 rows, 6 fps. Source faces right, Phaser flipX faces the player. Original generated PNGs preserved with alpha without pixel edits. Common atlas crop across all six frames keeps breathing motion stable; soles align to y=600 in a 640px logical canvas.
-Integration: Natalia (purple) at end of mission 1, Officer Radu (green) at end of mission 2, Alina (navy) at end of mission 3. Schoolgirl beside spawn on a safe floor in all four levels. Existing boss retained in mission 4. Stationary NPC assets; gameplay boy retains his run/jump/double-jump/fall/hurt animations.
+Integration: Natalia (purple) at end of mission 1, Officer Radu (green) at end of mission 2, Alina (navy) at end of mission 3. Schoolgirl removed from all platformer missions at the user's request; her sheet is retained as an art source and is not loaded or spawned. Existing boss retained in mission 4. Stationary NPC assets; gameplay boy retains his run/jump/double-jump/fall/hurt animations.
 Validation: npm run check passed (ESLint, TypeScript, 348 tests, production build). All four PNGs and atlases returned HTTP 200; RGBA transparency, all six frames and atlas bounds/baselines validated. Browser confirmed schoolgirl at start, facing reversal after passing her, all three clues collected, checkpoint, Natalia's animated sprite and ready badge at end, NPC completion and successful transition into the room puzzle. Browser warning/error log empty. Screenshot: test-results/platformer-team-natalia.jpg.
 
 Final prompts:

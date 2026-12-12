@@ -17,6 +17,7 @@ export type MovingPlatform = {
   dx: number;
   dy: number;
   speed: number;
+  requiresPower?: boolean;
 };
 
 export type BounceSpring = {
@@ -65,6 +66,7 @@ export type PlatformerLevel = {
   platformTop: string;
   spawn: { x: number; y: number };
   checkpoint: { x: number; y: number };
+  checkpoints?: readonly { x: number; y: number }[];
   npc: {
     x: number;
     y: number;
@@ -88,19 +90,20 @@ export const PLATFORMER_LEVELS: Record<MissionId, PlatformerLevel> = {
   // Mission 1: Cyber Office — bookshelves, desks, springs, UV clues
   1: {
     missionId: 1,
-    worldW: WORLD_W,
+    worldW: 4480,
     worldH: WORLD_H,
-    titleRu: "Кибер-Офис · Путь к Наталье",
-    titleRo: "Cyber-Birou · Drumul spre Natalia",
+    titleRu: "Офис Натальи · Тайна обесточенного архива",
+    titleRo: "Biroul Nataliei · Misterul arhivei fără curent",
     bgTop: "#0f172a",
     bgBottom: "#1e1b4b",
     accent: "#38bdf8",
     platformFill: "#1e293b",
     platformTop: "#38bdf8",
     spawn: { x: 70, y: 360 },
-    checkpoint: { x: 960, y: 364 },
+    checkpoint: { x: 1360, y: 364 },
+    checkpoints: [{ x: 1360, y: 364 }, { x: 2810, y: 364 }],
     npc: {
-      x: 1810,
+      x: 4330,
       y: 364,
       nameRu: "Наталья",
       nameRo: "Natalia",
@@ -108,37 +111,44 @@ export const PLATFORMER_LEVELS: Record<MissionId, PlatformerLevel> = {
       accent: "#38bdf8",
     },
     platforms: [
-      { x: 0, y: 416, w: 460, h: 64, style: "floor" },
-      { x: 200, y: 325, w: 140, h: 20, style: "shelf" },
-      { x: 350, y: 245, w: 145, h: 20, style: "shelf" },
-      { x: 530, y: 416, w: 320, h: 64, style: "floor" },
-      { x: 580, y: 315, w: 130, h: 20, style: "shelf" },
-      { x: 740, y: 230, w: 150, h: 20, style: "shelf" },
-      { x: 910, y: 416, w: 340, h: 64, style: "floor" },
-      { x: 1050, y: 310, w: 140, h: 20, style: "shelf" },
-      { x: 1280, y: 235, w: 150, h: 20, style: "shelf" },
-      { x: 1320, y: 416, w: 230, h: 64, style: "floor" },
-      { x: 1480, y: 325, w: 120, h: 20, style: "shelf" },
-      { x: 1620, y: 416, w: 300, h: 64, style: "floor" },
+      { x: 0, y: 416, w: 1430, h: 64, style: "floor" },
+      { x: 190, y: 325, w: 170, h: 20, style: "shelf" },
+      { x: 390, y: 245, w: 190, h: 20, style: "shelf" },
+      { x: 650, y: 320, w: 150, h: 20, style: "shelf" },
+      { x: 790, y: 225, w: 120, h: 20, style: "shelf" },
+      { x: 1000, y: 206, w: 300, h: 18, style: "shelf" },
+      { x: 1500, y: 416, w: 370, h: 64, style: "floor" },
+      { x: 1900, y: 270, w: 30, h: 146, style: "brick" },
+      { x: 1930, y: 416, w: 830, h: 64, style: "floor" },
+      { x: 1630, y: 250, w: 950, h: 18, style: "neon" },
+      { x: 1630, y: 154, w: 950, h: 16, style: "neon" },
+      { x: 1950, y: 225, w: 65, h: 25, style: "brick" },
+      { x: 2360, y: 225, w: 65, h: 25, style: "brick" },
+      { x: 2760, y: 416, w: 810, h: 64, style: "floor" },
+      { x: 3590, y: 320, w: 140, h: 20, style: "shelf" },
+      { x: 3710, y: 215, w: 190, h: 20, style: "shelf" },
+      { x: 3650, y: 416, w: 350, h: 64, style: "floor" },
+      { x: 4070, y: 416, w: 410, h: 64, style: "floor" },
     ],
     movingPlatforms: [
-      { id: "m1-1", x: 1210, y: 335, w: 105, h: 18, dx: 0, dy: -85, speed: 1.5 },
+      { id: "office-powered-lift", x: 3410, y: 398, w: 130, h: 18, dx: 0, dy: -170, speed: 1.25, requiresPower: true },
     ],
     springs: [
-      { x: 400, y: 402, w: 44 },
-      { x: 1175, y: 402, w: 44 },
+      { x: 600, y: 402, w: 44 },
+      { x: 3915, y: 402, w: 44 },
     ],
     lasers: [
-      { x: 1425, y: 340, w: 12, h: 76, period: 2.6, phaseOffset: 0 },
+      { x: 3860, y: 340, w: 12, h: 76, period: 3.2, phaseOffset: 0 },
     ],
     bots: [
-      { id: "b1-1", x: 640, y: 392, minX: 550, maxX: 820, speed: 92 },
-      { id: "b1-2", x: 1080, y: 392, minX: 980, maxX: 1165, speed: 105 },
+      { id: "office-library-bot", x: 1030, y: 392, minX: 990, maxX: 1100, speed: 65 },
+      { id: "office-vent-bot", x: 2250, y: 226, minX: 2180, maxX: 2310, speed: 55 },
+      { id: "office-power-bot", x: 3520, y: 392, minX: 3480, maxX: 3550, speed: 75 },
     ],
     clues: [
-      { id: "c1-1", x: 422, y: 205, emoji: "📝", labelRu: "Записка", labelRo: "Bilețel" },
-      { id: "c1-2", x: 815, y: 190, emoji: "🔦", labelRu: "УФ-фонарик", labelRo: "Lanternă UV" },
-      { id: "c1-3", x: 1355, y: 195, emoji: "💾", labelRu: "Флешка", labelRo: "Stick USB" },
+      { id: "c1-1", x: 535, y: 205, emoji: "📝", labelRu: "Записка", labelRo: "Bilețel" },
+      { id: "c1-2", x: 2110, y: 210, emoji: "🔦", labelRu: "УФ-фонарик", labelRo: "Lanternă UV" },
+      { id: "c1-3", x: 3800, y: 175, emoji: "💾", labelRu: "Флешка", labelRo: "Stick USB" },
     ],
   },
 

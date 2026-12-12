@@ -1,16 +1,16 @@
 import type Phaser from "phaser";
 
-import { MISSION_NPCS, type TrafficCar } from "../city-map-data";
+import { MISSION_NPCS } from "../city-map-data";
 
 function hexNum(hex: string): number {
   return Number.parseInt(hex.replace("#", ""), 16);
 }
 
 /**
- * Generates crisp retro procedural textures once per Phaser Game instance
- * so we never rely on external image loads or risk broken sprite paths.
+ * Generates shared procedural effects and fallback character textures once
+ * per Phaser Game instance. Character and traffic artwork is loaded separately.
  */
-export function ensureEscapePhaserTextures(scene: Phaser.Scene, sampleCars?: readonly TrafficCar[]) {
+export function ensureEscapePhaserTextures(scene: Phaser.Scene) {
   const tex = scene.textures;
 
   // 1. Glowing particle spark
@@ -194,45 +194,4 @@ export function ensureEscapePhaserTextures(scene: Phaser.Scene, sampleCars?: rea
     }
   }
 
-  // 10. Retro Traffic Car Textures
-  if (sampleCars) {
-    sampleCars.forEach((car, idx) => {
-      const key = `traffic-car-${idx}`;
-      if (tex.exists(key)) return;
-      const g = scene.add.graphics();
-      const w = car.w;
-      const h = car.h;
-      g.fillStyle(hexNum(car.color), 1);
-      g.lineStyle(1.5, 0xffffff, 0.55);
-      g.fillRoundedRect(2, 2, w, h, 6);
-      g.strokeRoundedRect(2, 2, w, h, 6);
-
-      // Windshield / Roof
-      g.fillStyle(0x0f172a, 1);
-      if (car.axis === "h") {
-        g.fillRect(2 + w / 2 - 10, 6, 20, h - 8);
-        const frontX = car.dir === 1 ? 2 + w - 2 : 0;
-        const rearX = car.dir === 1 ? 2 : 2 + w - 4;
-        g.fillStyle(0xfef08a, 1);
-        g.fillRect(frontX, 5, 4, 5);
-        g.fillRect(frontX, h - 6, 4, 5);
-        g.fillStyle(0xef4444, 1);
-        g.fillRect(rearX, 5, 3, 5);
-        g.fillRect(rearX, h - 6, 3, 5);
-      } else {
-        g.fillRect(6, 2 + h / 2 - 10, w - 8, 20);
-        const frontY = car.dir === 1 ? 2 + h - 2 : 0;
-        const rearY = car.dir === 1 ? 2 : 2 + h - 4;
-        g.fillStyle(0xfef08a, 1);
-        g.fillRect(5, frontY, 5, 4);
-        g.fillRect(w - 6, frontY, 5, 4);
-        g.fillStyle(0xef4444, 1);
-        g.fillRect(5, rearY, 5, 3);
-        g.fillRect(w - 6, rearY, 5, 3);
-      }
-
-      g.generateTexture(key, w + 4, h + 4);
-      g.destroy();
-    });
-  }
 }

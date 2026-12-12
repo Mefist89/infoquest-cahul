@@ -21,7 +21,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { setSoundEnabled } from "@/features/sound/sound-settings";
 import { useSoundEnabled } from "@/features/sound/use-sound-enabled";
-import { STREET_STARS, type MissionId } from "./city-map-data";
+import { CITY_START, STREET_STARS, type MissionId } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import { Room1HiddenOffice } from "./room1-hidden-office";
 import { Room2CircuitPuzzle } from "./room2-circuit-puzzle";
@@ -55,7 +55,7 @@ const DetectivePlatformer = dynamic(
 type BestRecord = { stars: number; seconds: number };
 
 const STORAGE_KEY = "infoquest.escapeLab.best.v1";
-const START_POS = { x: 630, y: 475 };
+const START_POS = CITY_START;
 
 function formatClock(totalSeconds: number) {
   const m = Math.floor(totalSeconds / 60);

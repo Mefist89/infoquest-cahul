@@ -2,10 +2,10 @@ export type EscapeLocale = "ru" | "ro";
 
 export const escapeLabCopy = {
   ru: {
-    badge: "Ретро-город · Платформер · Пазлы · 7–14 лет",
+    badge: "Неоновый город · Платформер · Пазлы · 7–14 лет",
     title: "Кибер-Город Тени: Миссии и Побег",
     subtitle:
-      "Бегай по ретро-городу с видом сверху, заходи к 4 персонажам, проходи детективный платформер с прыжками и поиском 3 улик, а затем взламывай замки и побеждай Босса Тени!",
+      "Исследуй ночной неоновый город с видом сверху, заходи к 4 персонажам, проходи детективный платформер с прыжками и поиском 3 улик, а затем взламывай замки и побеждай Босса Тени!",
     startBtn: "Войти в город!",
     continueBtn: "Продолжить",
     replayBtn: "Сыграть снова",
@@ -188,10 +188,10 @@ export const escapeLabCopy = {
     },
   },
   ro: {
-    badge: "Oraș retro · Platformer · Puzzle · 7–14 ani",
+    badge: "Oraș neon · Platformer · Puzzle · 7–14 ani",
     title: "Cyber-Orașul Umbrei: Misiuni și Evadare",
     subtitle:
-      "Explorează orașul retro văzut de sus, intră la cele 4 personaje, treci platformerul de detectiv cu sărituri și 3 indicii, apoi deschide lacătele și învinge-l pe Boss Umbra!",
+      "Explorează orașul nocturn cu lumini de neon văzut de sus, intră la cele 4 personaje, treci platformerul de detectiv cu sărituri și 3 indicii, apoi deschide lacătele și învinge-l pe Boss Umbra!",
     startBtn: "Intră în oraș!",
     continueBtn: "Continuă",
     replayBtn: "Joacă din nou",
