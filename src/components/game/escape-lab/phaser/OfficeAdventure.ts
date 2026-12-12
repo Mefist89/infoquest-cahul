@@ -25,6 +25,7 @@ export class OfficeAdventure {
   private secretStar: Phaser.GameObjects.Text;
   private secretCover: Phaser.GameObjects.Rectangle;
   private gate: Phaser.GameObjects.Rectangle;
+  private gateTrim: Phaser.GameObjects.Graphics;
   private circuit: Phaser.GameObjects.Graphics;
   private fans: Phaser.GameObjects.Graphics[] = [];
   private lights: Phaser.GameObjects.Rectangle[] = [];
@@ -42,7 +43,14 @@ export class OfficeAdventure {
     this.drawCircuit();
 
     const gate = OFFICE.gate;
-    this.gate = scene.add.rectangle(gate.x + gate.w / 2, gate.y + gate.h / 2, gate.w, gate.h, 0xfb7185, 0.85).setDepth(12);
+    this.gate = scene.add.rectangle(gate.x + gate.w / 2, gate.y + gate.h / 2, gate.w, gate.h, 0x172131)
+      .setStrokeStyle(2, 0xfb7185).setDepth(12);
+    this.gateTrim = scene.add.graphics().setDepth(13);
+    this.gateTrim.fillStyle(0xfb7185, 0.85).fillRect(gate.x + 4, gate.y, 3, gate.h);
+    for (let y = 0; y < 416; y += 32) {
+      this.gateTrim.fillStyle(0x475569).fillRect(gate.x + 10, y, 13, 22);
+      this.gateTrim.fillStyle(0xfbbf24, 0.7).fillRect(gate.x + 12, y + 3, 8, 2);
+    }
     scene.physics.add.existing(this.gate, true);
     scene.physics.add.collider(player, this.gate);
 
@@ -52,12 +60,13 @@ export class OfficeAdventure {
       scene.physics.add.existing(rect, true);
       scene.physics.add.collider(player, rect);
     }
-    scene.add.rectangle(1150, 136, 300, 112, 0x302145).setDepth(3);
+    scene.add.rectangle(1150, 136, 300, 112, 0x111b2b).setStrokeStyle(2, 0xc084fc, 0.65).setDepth(3);
     this.label(1150, 95, "hiddenRoom", 14);
     this.secretStar = scene.add.text(OFFICE.secretStar.x, OFFICE.secretStar.y, "★", {
       fontSize: "34px", color: "#facc15", stroke: "#92400e", strokeThickness: 3,
     }).setOrigin(0.5).setDepth(16);
-    this.secretCover = scene.add.rectangle(1150, 136, 300, 120, 0x172033).setDepth(28);
+    this.secretCover = scene.add.rectangle(1150, 136, 300, 120, 0x101925)
+      .setStrokeStyle(2, 0x475569).setDepth(28);
     scene.add.text(1150, 126, "···", { fontSize: "26px", color: "#64748b" }).setOrigin(0.5).setDepth(29)
       .setName("office-secret-cover-label");
 
@@ -102,9 +111,9 @@ export class OfficeAdventure {
       }
       this.progress = advanceOfficeProgress(this.progress, "power");
       (this.gate.body as Phaser.Physics.Arcade.StaticBody).enable = false;
-      this.scene.tweens.add({ targets: this.gate, alpha: 0, duration: 450 });
+      this.scene.tweens.add({ targets: [this.gate, this.gateTrim], alpha: 0, duration: 450 });
       this.drawCircuit();
-      for (const light of this.lights) light.setFillStyle(0xbbf7d0, 0.85);
+      for (const light of this.lights) light.setFillStyle(0xfde68a, 0.9);
       this.callbacks.onProgress({ ...this.progress });
       this.callbacks.onMessage(copy.powered);
       playSound("correct");
@@ -176,11 +185,11 @@ export class OfficeAdventure {
   private drawOffice() {
     const scene = this.scene;
     const g = scene.add.graphics().setDepth(2);
-    for (const [x, w, color] of [[0, 1440, 0x182136], [1440, 1440, 0x162b35], [2880, 1600, 0x191c32]]) {
-      g.fillStyle(color).fillRect(x, 0, w, 416);
-      g.lineStyle(1, 0x94a3b8, 0.1);
-      for (let px = x; px < x + w; px += 80) g.lineBetween(px, 0, px, 416);
-      g.fillStyle(0x334155).fillRect(x, 390, w, 8);
+    // The painted room stays visible behind foreground props and interactables.
+    for (const x of [1432, 2872]) {
+      g.fillStyle(0x111827).fillRect(x, 0, 16, 416);
+      g.lineStyle(1, 0x64748b, 0.7).lineBetween(x + 14, 0, x + 14, 416);
+      for (let y = 20; y < 400; y += 48) g.fillStyle(0x94a3b8).fillCircle(x + 8, y, 2);
     }
     this.label(650, 36, "librarySign", 22);
     this.label(2140, 36, "ventSign", 22);
@@ -188,20 +197,26 @@ export class OfficeAdventure {
 
     // Tall shelves, distinct colored books, desks and lamps establish the office.
     const shelves = scene.add.graphics().setDepth(3);
-    const bookColors = [0x60a5fa, 0xa78bfa, 0xfbbf24, 0x34d399, 0xf472b6];
+    const bookColors = [0x426a90, 0x775d91, 0xa77c3d, 0x387c70, 0x9e557a];
     for (const [x, top, width] of [[190, 285, 170], [390, 205, 190], [650, 280, 150], [790, 185, 120], [1110, 264, 150]]) {
-      shelves.fillStyle(0x50352e).fillRect(x - 7, top - 8, width + 14, 416 - top);
-      shelves.fillStyle(0x1b1728).fillRect(x, top, width, 410 - top);
+      shelves.fillGradientStyle(0x4a586a, 0x263343, 0x18212d, 0x101722, 1);
+      shelves.fillRect(x - 7, top - 8, width + 14, 416 - top);
+      shelves.fillStyle(0x0a111b).fillRect(x, top, width, 410 - top);
+      shelves.fillStyle(0x38bdf8, 0.65).fillRect(x - 3, top - 5, width + 6, 2);
       for (let sy = top; sy < 390; sy += 54) {
-        shelves.fillStyle(0x976547).fillRect(x, sy + 38, width, 7);
+        shelves.fillStyle(0x526174).fillRect(x, sy + 38, width, 7);
+        shelves.fillStyle(0xcbd5e1, 0.3).fillRect(x, sy + 38, width, 1);
         for (let bx = 0; bx < width - 15; bx += 16) {
           shelves.fillStyle(bookColors[(bx / 16 + Math.floor(sy / 54)) % bookColors.length]);
           shelves.fillRect(x + bx + 3, sy + 5 + (bx % 3), 11, 32 - (bx % 3));
+          shelves.fillStyle(0xfef3c7, 0.35).fillRect(x + bx + 5, sy + 12, 7, 2);
+          shelves.fillStyle(0x000000, 0.35).fillRect(x + bx + 12, sy + 5 + (bx % 3), 2, 32 - (bx % 3));
         }
       }
     }
     for (const x of [55, 3030, 4170]) {
-      g.fillStyle(0x80563b).fillRoundedRect(x, 350, 100, 12, 3);
+      g.fillStyle(0x344254).fillRoundedRect(x, 350, 100, 12, 3);
+      g.fillStyle(0x38bdf8, 0.75).fillRect(x + 2, 350, 96, 2);
       g.fillStyle(0x475569).fillRect(x + 8, 362, 7, 54).fillRect(x + 85, 362, 7, 54);
       g.fillStyle(0x111827).fillRoundedRect(x + 31, 313, 42, 30, 3);
       g.fillStyle(0x38bdf8, 0.6).fillRect(x + 35, 317, 34, 21);
@@ -214,7 +229,10 @@ export class OfficeAdventure {
       this.label(x, 319, "vent", 13);
     }
     // The duct's metal wall stays behind the playable corridor.
-    g.fillStyle(0x263d4e).fillRect(1630, 170, 950, 80);
+    g.fillGradientStyle(0x344154, 0x344154, 0x0b1421, 0x0b1421, 1);
+    g.fillRect(1630, 170, 950, 80);
+    g.fillStyle(0x67e8f9, 0.5).fillRect(1630, 170, 950, 2);
+    g.fillStyle(0x020617, 0.6).fillRect(1630, 244, 950, 6);
     g.lineStyle(2, 0x64748b);
     for (let x = 1630; x <= 2580; x += 95) {
       g.lineBetween(x, 170, x, 250);
@@ -239,11 +257,16 @@ export class OfficeAdventure {
     const g = this.circuit;
     g.clear();
     const color = this.progress.powerOn ? 0x4ade80 : 0xfb7185;
-    g.lineStyle(4, color, 0.75);
+    g.lineStyle(10, color, 0.08);
+    g.lineBetween(3070, 330, 3070, 112).lineBetween(3070, 112, 3475, 112).lineBetween(3475, 112, 3475, 220);
+    g.lineStyle(2, color, 0.9);
     g.lineBetween(3070, 330, 3070, 112);
     g.lineBetween(3070, 112, 3475, 112);
     g.lineBetween(3475, 112, 3475, 220);
-    g.fillStyle(0x334155).fillRoundedRect(3047, 318, 46, 88, 5);
+    g.fillGradientStyle(0x526174, 0x334155, 0x162131, 0x111827, 1);
+    g.fillRoundedRect(3047, 318, 46, 88, 5);
+    g.lineStyle(1, 0x94a3b8, 0.6).strokeRoundedRect(3047, 318, 46, 88, 5);
+    g.fillStyle(0x020617).fillRect(3054, 326, 32, 19);
     g.fillStyle(color).fillCircle(3070, 335, 6);
     g.fillStyle(this.progress.powerOn ? 0xfacc15 : 0x0f172a).fillRoundedRect(3058, 354, 24, 36, 3);
   }

@@ -12,6 +12,11 @@ export const escapeLabCopy = {
     hintBtn: "Подсказка",
     soundOn: "Звук вкл",
     soundOff: "Звук выкл",
+    fullscreen: {
+      enter: "На весь экран",
+      exit: "Выйти из полного экрана",
+      exitHint: "Esc — выйти",
+    },
     bestRecord: "Лучший результат",
     roomsLabel: "Комнаты",
     roomNames: [
@@ -198,6 +203,11 @@ export const escapeLabCopy = {
     hintBtn: "Indiciu",
     soundOn: "Sunet pornit",
     soundOff: "Sunet oprit",
+    fullscreen: {
+      enter: "Ecran complet",
+      exit: "Ieși din ecranul complet",
+      exitHint: "Esc — ieșire",
+    },
     bestRecord: "Cel mai bun record",
     roomsLabel: "Camere",
     roomNames: [

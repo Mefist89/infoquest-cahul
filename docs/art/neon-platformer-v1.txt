@@ -1,0 +1,50 @@
+NEON PLATFORMER V1
+
+Four side-view environment plates made with built-in image_gen (transparent_background=false), using public/game/maps/neon-city-v1.webp as the style reference.
+
+Assets:
+public/game/backgrounds/neon-platformer-office-v1.webp
+public/game/backgrounds/neon-platformer-server-v1.webp
+public/game/backgrounds/neon-platformer-lab-v1.webp
+public/game/backgrounds/neon-platformer-shadow-v1.webp
+Manifest: public/game/backgrounds/neon-platformer-v1.json.
+
+Integration: backgrounds are repeated in alternating mirrored wall bays at their original aspect ratio. Only the active mission's assets are loaded; the extended office also uses the server artwork for ventilation/power sections. Foreground platforms, moving lift skins, laser glow and office props are rendered independently of physics. Platform rectangles, jumping, clue positions, checkpoints and the schoolgirl exclusion are unchanged. Switching on office power fades its background dimmer. Metal surfaces, spring and beacon graphics extend the existing Phaser artwork. Enemy robots use the separate animated atlas documented in docs/art/neon-patrol-robot-v1.txt.
+
+PROMPT SET
+
+office
+Use case: stylized-concept. Asset type: a high-detail BACKGROUND WALL PLATE for a 2D SIDE-SCROLLING platformer game, matching the materials, painterly detail and nighttime neon lighting of the supplied city map.
+Input image is a STYLE AND WORLD reference ONLY. Change camera to perfectly orthographic SIDE VIEW, straight-on front elevation of an interior wall, suitable behind a character running left/right. Absolutely NOT top-down, NOT isometric, no diagonal floor perspective.
+Subject: a cyberpunk archive and detective office: metal bookcases with book spines, storage archives, warm amber reading lamps, narrow cyan ceiling strips, occasional magenta accent light, dark steel wall panels, ventilation ducts, small windows showing blurred night neon of the city; keep shelving in the background plane, the foreground is empty.
+Format: wide landscape, ideally 2:1, with the full wall spanning edge to edge. Painted detailed cyberpunk game environment: worn metal, rivets, wiring, fan grills, panels, soft light bloom and cyan/magenta reflections balanced by warm gold lights. Same rich tactile style as reference. Moderate contrast, deep navy shadows with visible texture, not flat vector shapes, not pixel art, not a photographic render. Distinct readable neon fixtures, tasteful color.
+This is ONLY the distant background art. Keep the bottom 30% mostly low-contrast dark vertical wall panels with sparse soft reflections so separately drawn gameplay platforms and characters are clearly readable in front. There must be NO traversable floor line, NO bottom floor slab, NO shelves jutting toward the foreground, NO floating platforms, NO stairs, NO ledges, NO door or portal the player might think they can enter. Background equipment remains behind the play plane. Small wall seams and shelving inside background cabinets are fine.
+Left and right edges finish in similar dark flat steel wall panels so repeated or mirrored adjacent panels connect without an obvious seam. No vignette, no black frame, no empty transparency; fill the whole image.
+No people, characters, robots, enemies, cars, items, pickups, jump pads, floating tokens, signs, lettering, labels, numbers, logos, UI or watermark. No readable text. One continuous room background only.
+
+server
+Use case: stylized-concept. Asset type: a high-detail BACKGROUND WALL PLATE for a 2D SIDE-SCROLLING platformer game, matching the materials, painterly detail and nighttime neon lighting of the supplied city map.
+Input image is a STYLE AND WORLD reference ONLY. Change camera to perfectly orthographic SIDE VIEW, straight-on front elevation of an interior wall, suitable behind a character running left/right. Absolutely NOT top-down, NOT isometric, no diagonal floor perspective.
+Subject: a cyberpunk server facility: emerald and cyan server racks behind safety glass, tiny status LEDs, bundled cables and large cooling ducts, brushed steel ribs and black ventilation fans, a few warm amber maintenance lamps, deep blue-black structural walls, no foreground obstacles.
+Format: wide landscape, ideally 2:1, with the full wall spanning edge to edge. Painted detailed cyberpunk game environment: worn metal, rivets, wiring, fan grills, panels, soft light bloom and cyan/magenta reflections balanced by warm gold lights. Same rich tactile style as reference. Moderate contrast, deep navy shadows with visible texture, not flat vector shapes, not pixel art, not a photographic render. Distinct readable neon fixtures, tasteful color.
+This is ONLY the distant background art. Keep the bottom 30% mostly low-contrast dark vertical wall panels with sparse soft reflections so separately drawn gameplay platforms and characters are clearly readable in front. There must be NO traversable floor line, NO bottom floor slab, NO shelves jutting toward the foreground, NO floating platforms, NO stairs, NO ledges, NO door or portal the player might think they can enter. Background equipment remains behind the play plane. Small wall seams and shelving inside background cabinets are fine.
+Left and right edges finish in similar dark flat steel wall panels so repeated or mirrored adjacent panels connect without an obvious seam. No vignette, no black frame, no empty transparency; fill the whole image.
+No people, characters, robots, enemies, cars, items, pickups, jump pads, floating tokens, signs, lettering, labels, numbers, logos, UI or watermark. No readable text. One continuous room background only.
+
+lab
+Use case: stylized-concept. Asset type: a high-detail BACKGROUND WALL PLATE for a 2D SIDE-SCROLLING platformer game, matching the materials, painterly detail and nighttime neon lighting of the supplied city map.
+Input image is a STYLE AND WORLD reference ONLY. Change camera to perfectly orthographic SIDE VIEW, straight-on front elevation of an interior wall, suitable behind a character running left/right. Absolutely NOT top-down, NOT isometric, no diagonal floor perspective.
+Subject: a cyberpunk laser research laboratory: cyan and violet laboratory light, glass equipment chambers, fiber-optic cables, dark brushed metal control cabinets, small monitoring screens without writing, pipes and cooling fans, amber industrial ceiling lamps, a distant view of rainy neon city through a narrow window, no projected laser beams.
+Format: wide landscape, ideally 2:1, with the full wall spanning edge to edge. Painted detailed cyberpunk game environment: worn metal, rivets, wiring, fan grills, panels, soft light bloom and cyan/magenta reflections balanced by warm gold lights. Same rich tactile style as reference. Moderate contrast, deep navy shadows with visible texture, not flat vector shapes, not pixel art, not a photographic render. Distinct readable neon fixtures, tasteful color.
+This is ONLY the distant background art. Keep the bottom 30% mostly low-contrast dark vertical wall panels with sparse soft reflections so separately drawn gameplay platforms and characters are clearly readable in front. There must be NO traversable floor line, NO bottom floor slab, NO shelves jutting toward the foreground, NO floating platforms, NO stairs, NO ledges, NO door or portal the player might think they can enter. Background equipment remains behind the play plane. Small wall seams and shelving inside background cabinets are fine.
+Left and right edges finish in similar dark flat steel wall panels so repeated or mirrored adjacent panels connect without an obvious seam. No vignette, no black frame, no empty transparency; fill the whole image.
+No people, characters, robots, enemies, cars, items, pickups, jump pads, floating tokens, signs, lettering, labels, numbers, logos, UI or watermark. No readable text. One continuous room background only.
+
+shadow
+Use case: stylized-concept. Asset type: a high-detail BACKGROUND WALL PLATE for a 2D SIDE-SCROLLING platformer game, matching the materials, painterly detail and nighttime neon lighting of the supplied city map.
+Input image is a STYLE AND WORLD reference ONLY. Change camera to perfectly orthographic SIDE VIEW, straight-on front elevation of an interior wall, suitable behind a character running left/right. Absolutely NOT top-down, NOT isometric, no diagonal floor perspective.
+Subject: the security control interior of a cyberpunk headquarters: gunmetal armor wall panels, crimson and magenta accent lighting, amber industrial lamps, thick conduits, inset surveillance monitor banks with abstract graphics and no faces, a large window overlooking distant night neon city buildings, no throne, no weapons.
+Format: wide landscape, ideally 2:1, with the full wall spanning edge to edge. Painted detailed cyberpunk game environment: worn metal, rivets, wiring, fan grills, panels, soft light bloom and cyan/magenta reflections balanced by warm gold lights. Same rich tactile style as reference. Moderate contrast, deep navy shadows with visible texture, not flat vector shapes, not pixel art, not a photographic render. Distinct readable neon fixtures, tasteful color.
+This is ONLY the distant background art. Keep the bottom 30% mostly low-contrast dark vertical wall panels with sparse soft reflections so separately drawn gameplay platforms and characters are clearly readable in front. There must be NO traversable floor line, NO bottom floor slab, NO shelves jutting toward the foreground, NO floating platforms, NO stairs, NO ledges, NO door or portal the player might think they can enter. Background equipment remains behind the play plane. Small wall seams and shelving inside background cabinets are fine.
+Left and right edges finish in similar dark flat steel wall panels so repeated or mirrored adjacent panels connect without an obvious seam. No vignette, no black frame, no empty transparency; fill the whole image.
+No people, characters, robots, enemies, cars, items, pickups, jump pads, floating tokens, signs, lettering, labels, numbers, logos, UI or watermark. No readable text. One continuous room background only.

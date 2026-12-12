@@ -1,0 +1,6 @@
+{
+  "office": { "textureKey": "neon-platformer-office-v1", "imageUrl": "/game/backgrounds/neon-platformer-office-v1.webp" },
+  "server": { "textureKey": "neon-platformer-server-v1", "imageUrl": "/game/backgrounds/neon-platformer-server-v1.webp" },
+  "lab": { "textureKey": "neon-platformer-lab-v1", "imageUrl": "/game/backgrounds/neon-platformer-lab-v1.webp" },
+  "shadow": { "textureKey": "neon-platformer-shadow-v1", "imageUrl": "/game/backgrounds/neon-platformer-shadow-v1.webp" }
+}

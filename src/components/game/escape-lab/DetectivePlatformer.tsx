@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MissionId } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import { PlatformerScene } from "./phaser/PlatformerScene";
+import { observeGameSize } from "./phaser/observe-game-size";
 import { PLATFORMER_LEVELS } from "./platformer-levels";
 import { INITIAL_OFFICE_PROGRESS, officeCopy, officeObjective, type OfficeProgress, type OfficeZone } from "./office-adventure";
 
@@ -96,7 +97,9 @@ export function DetectivePlatformer({
       scene: [scene],
     });
 
+    const stopObserving = observeGameSize(game, parent);
     return () => {
+      stopObserving();
       sceneRef.current = null;
       game.destroy(true);
     };
@@ -119,14 +122,14 @@ export function DetectivePlatformer({
       : null;
 
   return (
-    <div className="space-y-3 rounded-3xl border-2 border-neon/40 bg-slate-950/90 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:p-5">
+    <div data-game-panel className="space-y-3 rounded-3xl border-2 border-neon/40 bg-slate-950/90 p-3.5 shadow-[0_20px_60px_rgba(0,0,0,0.5)] sm:p-5">
       {/* Platformer Header: Title, Clues 0/3, Hearts */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display text-lg font-black text-foreground sm:text-xl">
             {locale === "ro" ? level.titleRo : level.titleRu}
           </h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">{pt.controlsTip}</p>
+          <p data-game-keyboard-hint className="mt-0.5 text-sm text-muted-foreground">{pt.controlsTip}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -223,7 +226,7 @@ export function DetectivePlatformer({
       )}
 
       {/* Phaser 3 Side-Scrolling 2D Platformer Viewport */}
-      <div className={`relative w-full overflow-hidden rounded-2xl border-2 border-neon/35 bg-slate-950 ${missionId === 1 ? "h-[360px] sm:h-[440px] lg:h-[480px]" : "h-[320px] sm:h-[380px]"}`}>
+      <div data-game-viewport className={`relative w-full overflow-hidden rounded-2xl border-2 border-neon/35 bg-slate-950 ${missionId === 1 ? "h-[360px] sm:h-[440px] lg:h-[480px]" : "h-[320px] sm:h-[380px]"}`}>
         <div
           ref={hostRef}
           className="size-full touch-none select-none [&>canvas]:block [&>canvas]:size-full"

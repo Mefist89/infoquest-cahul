@@ -23,6 +23,7 @@ import { setSoundEnabled } from "@/features/sound/sound-settings";
 import { useSoundEnabled } from "@/features/sound/use-sound-enabled";
 import { CITY_START, STREET_STARS, type MissionId } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
+import { GameFullscreen } from "./GameFullscreen";
 import { Room1HiddenOffice } from "./room1-hidden-office";
 import { Room2CircuitPuzzle } from "./room2-circuit-puzzle";
 import { Room3VirusAction } from "./room3-virus-action";
@@ -64,6 +65,14 @@ function formatClock(totalSeconds: number) {
 }
 
 export function EscapeLabGame({ locale }: { locale: EscapeLocale }) {
+  return (
+    <GameFullscreen locale={locale}>
+      <EscapeLabSession locale={locale} />
+    </GameFullscreen>
+  );
+}
+
+function EscapeLabSession({ locale }: { locale: EscapeLocale }) {
   const reducedMotion = useReducedMotion();
   const soundEnabled = useSoundEnabled();
   const t = escapeLabCopy[locale];
@@ -332,9 +341,9 @@ export function EscapeLabGame({ locale }: { locale: EscapeLocale }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div data-game-session className="space-y-4">
       {/* Top Game HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-neon/35 bg-card/85 p-3.5 backdrop-blur sm:p-4">
+      <div data-game-hud className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-neon/35 bg-card/85 p-3.5 backdrop-blur sm:p-4">
         <div className="flex flex-wrap items-center gap-2">
           {activeMission !== null ? (
             <>
@@ -351,6 +360,7 @@ export function EscapeLabGame({ locale }: { locale: EscapeLocale }) {
                 {t.city.backToCity}
               </button>
               <span
+                data-game-phase
                 className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-black ${
                   missionPhase === "platformer"
                     ? "border-gold bg-gold/15 text-gold"
@@ -360,6 +370,7 @@ export function EscapeLabGame({ locale }: { locale: EscapeLocale }) {
                 {t.platformer.phase1Label}
               </span>
               <span
+                data-game-phase
                 className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-black ${
                   missionPhase === "puzzle"
                     ? "border-neon bg-neon/20 text-neon"

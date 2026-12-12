@@ -2,12 +2,14 @@ import Phaser from "phaser";
 
 import playerAnimations from "../../../../../public/game/sprites/city-boy-platformer-v1.animations.json";
 import teamSprites from "../../../../../public/game/sprites/platformer-team-v1.json";
+import robotAnimations from "../../../../../public/game/sprites/neon-patrol-robot-v1.animations.json";
 import { playSound } from "@/features/sound/play-sound";
 import type { MissionId } from "../city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "../escape-lab-copy";
 import { PLATFORMER_LEVELS, type PlatformerLevel } from "../platformer-levels";
 import { canFinishOffice, type OfficeProgress } from "../office-adventure";
 import { OfficeAdventure } from "./OfficeAdventure";
+import { NeonPlatformerArt, preloadNeonPlatformerArt } from "./NeonPlatformerArt";
 import { ensureEscapePhaserTextures } from "./phaser-textures";
 
 export type PlatformerBridge = {
@@ -23,6 +25,7 @@ export type PlatformerBridge = {
 
 type MovingPlatEntry = {
   rect: Phaser.GameObjects.Rectangle;
+  art: Phaser.GameObjects.Graphics;
   body: Phaser.Physics.Arcade.Body;
   baseX: number;
   baseY: number;
@@ -36,7 +39,8 @@ type MovingPlatEntry = {
 };
 
 type BotEntry = {
-  sprite: Phaser.Physics.Arcade.Image;
+  sprite: Phaser.Physics.Arcade.Sprite;
+  shadow: Phaser.GameObjects.Ellipse;
   minX: number;
   maxX: number;
   speed: number;
@@ -51,6 +55,8 @@ type LaserEntry = {
   period: number;
   phaseOffset: number;
   beam: Phaser.GameObjects.Rectangle;
+  glow: Phaser.GameObjects.Rectangle;
+  core: Phaser.GameObjects.Rectangle;
   zone: Phaser.GameObjects.Zone;
 };
 
@@ -91,6 +97,7 @@ export class PlatformerScene extends Phaser.Scene {
   private checkpointFlags: { x: number; y: number; sprite: Phaser.GameObjects.Image }[] = [];
   private lastCheckpointIndex = -1;
   private office: OfficeAdventure | null = null;
+  private environment!: NeonPlatformerArt;
   private npcBadgeBg!: Phaser.GameObjects.Rectangle;
   private npcBadgeTxt!: Phaser.GameObjects.Text;
   private radarArrow!: Phaser.GameObjects.Image;
@@ -132,6 +139,8 @@ export class PlatformerScene extends Phaser.Scene {
   }
 
   preload() {
+    preloadNeonPlatformerArt(this, this.bridge.missionId);
+    this.load.atlas(robotAnimations.textureKey, robotAnimations.imageUrl, robotAnimations.atlasUrl);
     this.load.atlas(
       playerAnimations.textureKey,
       "/game/sprites/city-boy-platformer-v1.png",
@@ -151,19 +160,15 @@ export class PlatformerScene extends Phaser.Scene {
     this.physics.world.setBounds(0, -120, lv.worldW, lv.worldH + 260);
     this.physics.world.gravity.y = 1520;
 
-    // 1. Background gradient + Parallax Detective Skyline + Cyber Grid
-    this.drawBackground(lv);
+    // 1. Painted neon interiors and layered industrial architecture.
+    this.environment = new NeonPlatformerArt(this, lv);
+    this.environment.drawBackground();
 
     // 2. Static Platforms
     const staticPlatforms = this.physics.add.staticGroup();
     const platG = this.add.graphics().setDepth(5);
     for (const p of lv.platforms) {
-      platG.fillStyle(hexNum(lv.platformFill), 1);
-      platG.fillRoundedRect(p.x, p.y, p.w, p.h, p.style === "floor" ? 4 : 7);
-      platG.fillStyle(hexNum(lv.platformTop), 1);
-      platG.fillRect(p.x + 2, p.y, p.w - 4, 5);
-      platG.lineStyle(1.5, 0xffffff, 0.14);
-      platG.strokeRect(p.x, p.y, p.w, p.h);
+      this.environment.drawPlatform(platG, p);
 
       const zone = this.add.rectangle(p.x + p.w / 2, p.y + p.h / 2, p.w, p.h, 0x000000, 0);
       this.physics.add.existing(zone, true);
@@ -179,9 +184,8 @@ export class PlatformerScene extends Phaser.Scene {
         mp.w,
         mp.h,
         0x1e293b,
-        1,
+        0,
       );
-      rect.setStrokeStyle(2, 0xffd166, 1);
       rect.setDepth(8);
       this.physics.add.existing(rect, false);
       const body = rect.body as Phaser.Physics.Arcade.Body;
@@ -191,6 +195,7 @@ export class PlatformerScene extends Phaser.Scene {
 
       this.movingPlats.push({
         rect,
+        art: this.environment.createLiftArt(mp),
         body,
         baseX: mp.x + mp.w / 2,
         baseY: mp.y + mp.h / 2,
@@ -228,10 +233,14 @@ export class PlatformerScene extends Phaser.Scene {
       const beam = this.add
         .rectangle(lz.x + lz.w / 2, lz.y + lz.h / 2, lz.w, lz.h, 0xfb7185, 0.9)
         .setDepth(10);
+      const glow = this.add.rectangle(lz.x + lz.w / 2, lz.y + lz.h / 2, lz.w + 16, lz.h, 0xfb7185, 0.16)
+        .setBlendMode(Phaser.BlendModes.ADD).setDepth(9);
+      const core = this.add.rectangle(lz.x + lz.w / 2, lz.y + lz.h / 2, 2, lz.h, 0xfff1f2)
+        .setDepth(11);
       const zone = this.add.zone(lz.x + lz.w / 2, lz.y + lz.h / 2, lz.w, lz.h);
       this.physics.add.existing(zone, true);
 
-      this.lasers.push({ ...lz, beam, zone });
+      this.lasers.push({ ...lz, beam, glow, core, zone });
     }
 
     // 7. Collectible Detective Clues (3 per level)
@@ -255,14 +264,27 @@ export class PlatformerScene extends Phaser.Scene {
       this.clues.push({ id: c.id, x: c.x, y: c.y, container, collected: false });
     }
 
-    // 8. Patrol Virus Bots
+    // 8. Animated metal patrol robots; all frames face right before flipX.
     const botsGroup = this.physics.add.group({ allowGravity: false });
+    const robotWalkKey = `${robotAnimations.textureKey}-walk`;
+    if (!this.anims.exists(robotWalkKey)) {
+      this.anims.create({
+        key: robotWalkKey,
+        frames: robotAnimations.walk.frames.map((frame) => ({ key: robotAnimations.textureKey, frame })),
+        frameRate: robotAnimations.walk.frameRate,
+        repeat: robotAnimations.walk.repeat,
+      });
+    }
     for (const b of lv.bots) {
-      const spr = this.physics.add.image(b.x, b.y, "bot-virus");
-      spr.setDepth(18);
-      spr.setBodySize(26, 22);
+      const spr = this.physics.add.sprite(b.x, b.y, robotAnimations.textureKey, robotAnimations.walk.frames[0]);
+      spr.setDisplaySize(robotAnimations.displaySize, robotAnimations.displaySize).setDepth(18);
       botsGroup.add(spr);
-      this.bots.push({ sprite: spr, minX: b.minX, maxX: b.maxX, speed: b.speed, dir: 1 });
+      // Body dimensions stay in world pixels, independent of the higher-resolution artwork.
+      spr.setBodySize(robotAnimations.collision.width / spr.scaleX, robotAnimations.collision.height / spr.scaleY, true);
+      spr.play(robotWalkKey);
+      const feetOffset = (robotAnimations.feetBaseline - robotAnimations.logicalFrameSize / 2) * spr.scaleY;
+      const shadow = this.add.ellipse(b.x, b.y + feetOffset, 29, 5, 0x020617, 0.4).setDepth(6);
+      this.bots.push({ sprite: spr, shadow, minX: b.minX, maxX: b.maxX, speed: b.speed, dir: 1 });
     }
 
     // 9. Target NPC at the right end of the level
@@ -343,6 +365,7 @@ export class PlatformerScene extends Phaser.Scene {
     if (lv.missionId === 1) {
       this.office = new OfficeAdventure(this, this.player, this.bridge.locale, {
         onProgress: (progress) => {
+          this.environment.setPowerOn(progress.powerOn);
           this.bridge.onOfficeProgress?.(progress);
           this.refreshNpcBadge(progress.powerOn);
         },
@@ -381,7 +404,7 @@ export class PlatformerScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, botsGroup, (_p, botObj) => {
       if (this.won) return;
-      const botSpr = botObj as Phaser.Physics.Arcade.Image;
+      const botSpr = botObj as Phaser.Physics.Arcade.Sprite;
       if (!botSpr.active) return;
       const body = this.player.body as Phaser.Physics.Arcade.Body;
       const stomping = body.velocity.y > 40 && this.player.y + 12 < botSpr.y;
@@ -389,6 +412,7 @@ export class PlatformerScene extends Phaser.Scene {
       if (stomping) {
         const bx = botSpr.x;
         const by = botSpr.y;
+        this.bots.find((bot) => bot.sprite === botSpr)?.shadow.destroy();
         botSpr.destroy();
         this.bots = this.bots.filter((b) => b.sprite !== botSpr);
         body.setVelocityY(STOMP_BOUNCE_V);
@@ -482,39 +506,6 @@ export class PlatformerScene extends Phaser.Scene {
       .play(idleKey);
     this.teamCharacters.push(sprite);
     return sprite;
-  }
-
-  private drawBackground(lv: PlatformerLevel) {
-    const bg = this.add.graphics().setScrollFactor(0).setDepth(0);
-    bg.fillGradientStyle(
-      hexNum(lv.bgTop),
-      hexNum(lv.bgTop),
-      hexNum(lv.bgBottom),
-      hexNum(lv.bgBottom),
-      1,
-    );
-    bg.fillRect(-600, -400, 2800, 1400);
-
-    // Parallax building silhouettes
-    const sky = this.add.graphics().setScrollFactor(0.35, 0).setDepth(1);
-    for (let i = 0; i < 14; i += 1) {
-      const bx = i * 165;
-      const bh = 115 + (i % 4) * 52;
-      sky.fillStyle(0xffffff, 0.045);
-      sky.fillRect(bx, lv.worldH - bh - 36, 98, bh);
-      sky.fillStyle(hexNum(lv.accent), 0.14);
-      for (let wy = 0; wy < 3; wy += 1) {
-        sky.fillRect(bx + 14, lv.worldH - bh - 20 + wy * 28, 22, 14);
-        sky.fillRect(bx + 56, lv.worldH - bh - 20 + wy * 28, 22, 14);
-      }
-    }
-
-    // Subtle cyber grid
-    const grid = this.add.graphics().setDepth(2);
-    grid.lineStyle(1, hexNum(lv.accent), 0.09);
-    for (let gx = 0; gx <= lv.worldW; gx += 64) {
-      grid.lineBetween(gx, 0, gx, lv.worldH);
-    }
   }
 
   private spawnSparks(x: number, y: number, color: number, count: number) {
@@ -633,6 +624,7 @@ export class PlatformerScene extends Phaser.Scene {
       const nx = mp.baseX + mp.dx * wave;
       const ny = mp.baseY + mp.dy * wave;
       mp.rect.setPosition(nx, ny);
+      mp.art.setPosition(nx, ny);
       mp.body.updateFromGameObject();
 
       const dx = nx - mp.prevX;
@@ -766,6 +758,8 @@ export class PlatformerScene extends Phaser.Scene {
         const cycle = (this.elapsed + lz.phaseOffset) % lz.period;
         const active = cycle < lz.period * 0.46;
         const warning = !active && cycle > lz.period * 0.8;
+        lz.glow.setVisible(active || warning).setAlpha(active ? 1 : 0.3);
+        lz.core.setVisible(active);
         if (active) {
           lz.beam.setVisible(true).setAlpha(0.95).setFillStyle(0xfb7185, 0.95);
           if (
@@ -782,7 +776,7 @@ export class PlatformerScene extends Phaser.Scene {
         }
       }
 
-      // 6. Patrol Virus Bots
+      // 6. Patrol robots turn their animated silhouette with their travel direction.
       for (const b of this.bots) {
         if (!b.sprite.active) continue;
         b.sprite.x += b.dir * b.speed * dt;
@@ -795,6 +789,7 @@ export class PlatformerScene extends Phaser.Scene {
           b.dir = -1;
           b.sprite.setFlipX(true);
         }
+        b.shadow.x = b.sprite.x;
       }
 
       // 7. Reaching Target NPC

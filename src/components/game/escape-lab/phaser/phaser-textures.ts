@@ -107,50 +107,37 @@ export function ensureEscapePhaserTextures(scene: Phaser.Scene) {
     g.destroy();
   }
 
-  // 6. Patrol Virus Bot (side-scroller)
-  if (!tex.exists("bot-virus")) {
-    const g = scene.add.graphics();
-    // Antenna
-    g.lineStyle(2, 0xfda4af, 1);
-    g.lineBetween(16, 8, 16, 2);
-    g.fillStyle(0xfacc15, 1);
-    g.fillCircle(16, 3, 2.5);
-    // Body
-    g.fillStyle(0xe11d48, 1);
-    g.lineStyle(2, 0xfda4af, 1);
-    g.fillRoundedRect(2, 8, 28, 20, 6);
-    g.strokeRoundedRect(2, 8, 28, 20, 6);
-    // Glowing Visor Eyes
-    g.fillStyle(0xfef08a, 1);
-    g.fillRect(16, 13, 9, 5);
-    g.generateTexture("bot-virus", 32, 30);
-    g.destroy();
-  }
+  // Enemy robots load their animated atlas in PlatformerScene.
 
   // 7. Bounce Spring Pad
   if (!tex.exists("spring-pad")) {
     const g = scene.add.graphics();
-    g.fillStyle(0x475569, 1);
-    g.fillRect(6, 8, 32, 8);
-    g.fillStyle(0xfacc15, 1);
-    g.fillRoundedRect(0, 0, 44, 9, 4);
-    g.lineStyle(1.5, 0x0f172a, 1);
+    g.fillStyle(0x111827).fillRect(6, 8, 32, 8);
+    g.lineStyle(2, 0x94a3b8).lineBetween(10, 10, 33, 14).lineBetween(10, 14, 33, 10);
+    g.fillGradientStyle(0x64748b, 0x64748b, 0x263141, 0x263141, 1);
+    g.fillRoundedRect(0, 0, 44, 9, 3);
+    g.fillStyle(0xfbbf24).fillRect(3, 1, 38, 2);
+    g.fillStyle(0x67e8f9).fillRect(14, 5, 16, 2);
+    g.lineStyle(1, 0x94a3b8, 0.8);
     g.strokeRoundedRect(0, 0, 44, 9, 4);
     g.generateTexture("spring-pad", 44, 16);
     g.destroy();
   }
 
-  // 8. Checkpoint Flags
+  // 8. Checkpoint beacons, retaining the original 38x52 frame and baseline.
   for (const [key, flagColor] of [
     ["flag-idle", 0x64748b],
     ["flag-done", 0x22c55e],
   ] as const) {
     if (!tex.exists(key)) {
       const g = scene.add.graphics();
-      g.fillStyle(0xcbd5e1, 1);
-      g.fillRect(2, 0, 5, 52);
-      g.fillStyle(flagColor, 1);
-      g.fillTriangle(7, 2, 36, 13, 7, 24);
+      g.fillStyle(0x101827).fillRoundedRect(9, 6, 20, 42, 4);
+      g.lineStyle(1, 0x94a3b8).strokeRoundedRect(9, 6, 20, 42, 4);
+      g.fillStyle(flagColor, 0.2).fillCircle(19, 17, 15);
+      g.fillStyle(flagColor).fillRoundedRect(13, 10, 12, 18, 2);
+      g.fillStyle(0xf1f5f9, 0.8).fillRect(16, 12, 6, 2);
+      g.fillStyle(0x64748b).fillRect(5, 47, 28, 5);
+      g.fillStyle(flagColor, 0.7).fillRect(12, 37, 14, 3);
       g.generateTexture(key, 38, 52);
       g.destroy();
     }

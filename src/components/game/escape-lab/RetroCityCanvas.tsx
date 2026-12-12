@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { MISSION_NPCS, type MissionId, type MissionNpc } from "./city-map-data";
 import { escapeLabCopy, type EscapeLocale } from "./escape-lab-copy";
 import { CityScene } from "./phaser/CityScene";
+import { observeGameSize } from "./phaser/observe-game-size";
 
 export function RetroCityCanvas({
   locale,
@@ -121,7 +122,9 @@ export function RetroCityCanvas({
       scene: [scene],
     });
 
+    const stopObserving = observeGameSize(game, parent);
     return () => {
+      stopObserving();
       sceneRef.current = null;
       game.destroy(true);
     };
@@ -139,9 +142,9 @@ export function RetroCityCanvas({
   const nearbyDone = nearbyNpc ? completedMissions.has(nearbyNpc.missionId) : false;
 
   return (
-    <div className="space-y-3">
+    <div data-game-panel className="space-y-3">
       {/* Main Phaser 3 Retro GTA City Viewport */}
-      <div className="relative h-[400px] w-full overflow-hidden rounded-3xl border-2 border-neon/45 bg-slate-950 shadow-[0_20px_60px_rgba(0,0,0,0.55)] sm:h-[500px] lg:h-[540px]">
+      <div data-game-viewport className="relative h-[400px] w-full overflow-hidden rounded-3xl border-2 border-neon/45 bg-slate-950 shadow-[0_20px_60px_rgba(0,0,0,0.55)] sm:h-[500px] lg:h-[540px]">
         <div
           ref={hostRef}
           className="size-full cursor-crosshair touch-none select-none [&>canvas]:block [&>canvas]:size-full"

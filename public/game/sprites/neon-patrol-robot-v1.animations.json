@@ -1,0 +1,14 @@
+{
+  "textureKey": "neon-patrol-robot-v1",
+  "imageUrl": "/game/sprites/neon-patrol-robot-v1.png",
+  "atlasUrl": "/game/sprites/neon-patrol-robot-v1.json",
+  "logicalFrameSize": 256,
+  "displaySize": 56,
+  "feetBaseline": 238,
+  "collision": { "width": 26, "height": 22 },
+  "walk": {
+    "frames": ["walk-01", "walk-02", "walk-03", "walk-04", "walk-05", "walk-06"],
+    "frameRate": 12,
+    "repeat": -1
+  }
+}

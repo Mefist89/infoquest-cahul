@@ -1,0 +1,22 @@
+NEON PATROL ROBOT V1
+
+Generated with built-in image_gen, transparent_background=true.
+Style reference: public/game/backgrounds/neon-platformer-server-v1.webp.
+Original generated sprite sheet: exec-c417fd05-05b5-4d53-b87f-925b68425446.png (1536x1024, 3x2 frames).
+
+Saved assets:
+public/game/sprites/neon-patrol-robot-v1.png
+public/game/sprites/neon-patrol-robot-v1.json
+public/game/sprites/neon-patrol-robot-v1.animations.json
+
+The six frames share one common alpha bounding box and uniform scale, keeping their relative positions. Each is placed in a 256x256 transparent logical frame, with common feet baseline 238. Generated alpha is preserved. The runtime atlas uses one horizontal row and walks at 12 fps; flipX handles left-facing patrol. Display size is 56px, giving a feet offset about +24px from the unchanged patrol center. Each animated sprite retains a centered 26x22 world-pixel Arcade collision body. The renderer divides these dimensions by sprite scale before setting the unscaled body size. Ground shadows follow the patrol and are removed when a robot is stomped. Existing paths, speeds, damage and stomp rules are unchanged. This animated atlas replaces the earlier procedural bot-virus texture in every mission.
+
+FINAL PROMPT
+
+Use case: stylized-concept. Asset type: a production 2D SIDE-VIEW enemy patrol robot WALK ANIMATION sprite sheet with a genuinely transparent background.
+Input image is the environment STYLE reference only: match its detailed hand-painted gunmetal surfaces, rivets, copper fittings, cyan edge lights, warm amber highlights and red/magenta warnings. Do not reproduce the room.
+Create ONE compact squat security robot with a broad armored rectangular torso/head, a single narrow glowing RED scanner eye on its RIGHT-facing front, dark navy/gunmetal steel plates, small copper bolts, a short antenna, two short articulated mechanical walking legs with chunky feet, tiny cyan status lights. Clearly a robot enemy, not a person, not a cute household mascot. Readable strong silhouette at 45 pixels tall. No weapons, no gore.
+Exactly SIX frames of ONE continuous walk-right cycle in a STRICT THREE-column by TWO-row grid. Desired canvas 1536x1024, each cell exactly512x512. Read left to right, then second row. Every frame shows the SAME robot, same size and proportions, facing RIGHT. Strict ORTHOGRAPHIC SIDE VIEW (profile), no top-down, no isometric or three-quarter view. Across the six frames alternate the mechanical legs through contact, passing, opposite contact and passing back; subtle up/down body motion only, chassis centered in every cell. Frame six loops smoothly back to frame one. Scanner brightness and tiny cyan lights may pulse gently, but do not change the robot design or add effects outside its silhouette.
+Each complete robot fits comfortably inside its own equal cell with identical framing and generous transparent margins. Keep feet near one common baseline, head and antenna fully inside the cell. No neighboring frame overlaps, no grid lines or labels.
+Materials: detailed brushed metal and worn edges, painterly polished game art with crisp dark outlines, restrained neon accents matching the reference, no blurred photographic edges. Not pixel art.
+Background must be real transparent alpha everywhere between and around sprites. No scenery, floor, platform, wall, ground shadow, cast shadow, glow cloud, fog, checkerboard pattern, captions, text, numbers, watermark, UI, borders or extra robots. Only these six animation frames.

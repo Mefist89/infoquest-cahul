@@ -400,6 +400,11 @@ export class CityScene extends Phaser.Scene {
     // 10. Camera smoothly tracks detective
     this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.applyResponsiveZoom();
+    this.scale.on("resize", this.applyResponsiveZoom, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off("resize", this.applyResponsiveZoom, this);
+    });
 
     // 11. Keyboard & Pointer Tap-to-Walk
     const kb = this.input.keyboard;
@@ -758,10 +763,20 @@ export class CityScene extends Phaser.Scene {
     });
   }
 
+  private applyResponsiveZoom() {
+    this.cameras.main.setZoom(Math.max(1, this.scale.width / WORLD_W, this.scale.height / WORLD_H));
+  }
+
   private drawMiniMapRadar() {
     const cam = this.cameras.main;
     const g = this.radarGraphics;
     g.clear();
+    // Keep the radar in screen pixels when a wide fullscreen view zooms the city.
+    const inverseZoom = 1 / cam.zoom;
+    const offsetX = cam.width / 2 * (1 - inverseZoom);
+    const offsetY = cam.height / 2 * (1 - inverseZoom);
+    g.setScale(inverseZoom).setPosition(offsetX, offsetY);
+    this.radarTitle.setScale(inverseZoom);
 
     const mapW = cam.width < 520 ? 114 : 152;
     const mapH = Math.round((mapW * WORLD_H) / WORLD_W);
@@ -815,6 +830,9 @@ export class CityScene extends Phaser.Scene {
     g.fillCircle(mx + this.player.x * sx, my + this.player.y * sy, 4);
     g.strokeCircle(mx + this.player.x * sx, my + this.player.y * sy, 4);
 
-    this.radarTitle.setPosition(mx + mapW / 2, my + mapH + 10);
+    this.radarTitle.setPosition(
+      offsetX + (mx + mapW / 2) * inverseZoom,
+      offsetY + (my + mapH + 10) * inverseZoom,
+    );
   }
 }
