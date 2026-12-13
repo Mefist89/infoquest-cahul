@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { footerStrings, type FooterLocale } from "@/data/footer-data";
+import { CONTACT_EMAIL, contactCopy } from "@/data/contact";
+import { ContactButton } from "@/components/contact/ContactButton";
 
 export function SiteFooter({ lang, beforeLegal }: { lang: FooterLocale; beforeLegal?: ReactNode }) {
   const t = footerStrings[lang];
@@ -10,7 +12,18 @@ export function SiteFooter({ lang, beforeLegal }: { lang: FooterLocale; beforeLe
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-14 sm:py-14">
         {beforeLegal}
 
-        <div className={`${beforeLegal ? "mt-16 border-t border-neon/10 pt-8" : ""} text-center text-sm text-muted-foreground`}>
+        <section aria-label={contactCopy[lang].title} className={`${beforeLegal ? "mt-12" : ""} relative overflow-hidden rounded-3xl border border-neon/25 bg-slate-950/55 p-6 shadow-[0_0_50px_rgba(0,217,255,0.06)] sm:flex sm:items-center sm:justify-between sm:gap-8 sm:p-8`}>
+          <div className="max-w-xl">
+            <h2 className="text-xl font-black text-foreground sm:text-2xl">{contactCopy[lang].heading}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{contactCopy[lang].description}</p>
+          </div>
+          <div className="mt-5 flex shrink-0 flex-col items-start gap-3 sm:mt-0 sm:items-end">
+            <ContactButton locale={lang} />
+            <a href={`mailto:${CONTACT_EMAIL}`} className="focus-ring break-all rounded text-sm font-semibold text-neon underline-offset-4 hover:underline">{CONTACT_EMAIL}</a>
+          </div>
+        </section>
+
+        <div className="mt-10 border-t border-neon/10 pt-8 text-center text-sm text-muted-foreground">
           <p className="mx-auto mb-5 max-w-3xl text-sm leading-relaxed text-muted-foreground">{lang === "ru" ? "Двуязычная образовательная игра для школьников, учителей, семей и всего сообщества. Учись распознавать мошенничество, дезинформацию, дипфейки и цифровые угрозы." : "Joc educațional bilingv pentru elevi, profesori, familii și întreaga comunitate. Învață să recunoști fraudele, dezinformarea, deepfake-urile și amenințările digitale."}</p>
           <div className="mb-4 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-6">
             <span className="font-semibold text-foreground/80">{t.footerHackathon}</span>

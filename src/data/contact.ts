@@ -1,0 +1,46 @@
+export const CONTACT_EMAIL = "jeniabortnic@gmail.com";
+
+export const CONTACT_LIMITS = { name: 80, email: 254, message: 5000, messageMin: 10 } as const;
+
+export const contactCopy = {
+  ru: {
+    title: "Написать нам",
+    heading: "Есть вопрос или идея?",
+    description: "Расскажите об ошибке, предложите улучшение или задайте вопрос команде InfoQuest.",
+    name: "Ваше имя",
+    email: "Почта для ответа",
+    message: "Сообщение",
+    messageHint: "От 10 до 5000 символов.",
+    send: "Отправить сообщение",
+    sending: "Отправляем…",
+    sentTitle: "Сообщение отправлено!",
+    sentText: "Спасибо за обратную связь. Команда сможет ответить на указанную вами почту.",
+    close: "Закрыть",
+    direct: "Можно написать напрямую:",
+    privacy: "Имя, почта и сообщение будут переданы команде InfoQuest для ответа.",
+    privacyLink: "Политика конфиденциальности",
+    invalid: "Проверьте имя, почту и сообщение: нужно от 10 до 5000 символов.",
+    rateLimit: "Слишком много сообщений. Попробуйте позже или напишите нам напрямую по почте.",
+    failed: "Не удалось отправить сообщение. Попробуйте ещё раз или напишите нам напрямую по почте.",
+  },
+  ro: {
+    title: "Scrie-ne",
+    heading: "Ai o întrebare sau o idee?",
+    description: "Raportează o eroare, propune o îmbunătățire sau adresează o întrebare echipei InfoQuest.",
+    name: "Numele tău",
+    email: "E-mail pentru răspuns",
+    message: "Mesaj",
+    messageHint: "Între 10 și 5000 de caractere.",
+    send: "Trimite mesajul",
+    sending: "Se trimite…",
+    sentTitle: "Mesajul a fost trimis!",
+    sentText: "Mulțumim pentru feedback. Echipa îți poate răspunde la adresa de e-mail indicată.",
+    close: "Închide",
+    direct: "Ne poți scrie și direct:",
+    privacy: "Numele, adresa de e-mail și mesajul vor fi transmise echipei InfoQuest pentru răspuns.",
+    privacyLink: "Politica de confidențialitate",
+    invalid: "Verifică numele, adresa de e-mail și mesajul: sunt necesare între 10 și 5000 de caractere.",
+    rateLimit: "Prea multe mesaje. Încearcă mai târziu sau scrie-ne direct prin e-mail.",
+    failed: "Mesajul nu a putut fi trimis. Încearcă din nou sau scrie-ne direct prin e-mail.",
+  },
+} as const;

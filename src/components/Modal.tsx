@@ -26,7 +26,7 @@ export function Modal({
         <Dialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4">
           <Dialog.Popup
             initialFocus={closeButtonRef}
-            className={`${wide ? "max-w-3xl" : "max-w-lg"} w-full rounded-3xl border border-neon/35 bg-popover p-6 shadow-[0_0_60px_rgba(0,214,255,0.14)]`}
+            className={`${wide ? "max-w-3xl" : "max-w-lg"} max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border border-neon/35 bg-popover p-6 shadow-[0_0_60px_rgba(0,214,255,0.14)]`}
           >
             <div className="flex items-start justify-between gap-4">
               <Dialog.Title className="text-lg font-bold text-foreground">{title}</Dialog.Title>

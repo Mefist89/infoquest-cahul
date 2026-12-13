@@ -1,4 +1,5 @@
 import { SAFETY_PHRASES } from "./safety-phrases";
+import { CONTACT_EMAIL } from "./contact";
 
 export type LegalLocale = "ro" | "ru";
 export type LegalKind = "privacy" | "terms" | "about";
@@ -23,6 +24,8 @@ export type LegalDocument = {
 
 const sharedLinks = {
   ro: [
+    { label: `Contact: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
+    { label: "Politica de confidențialitate Resend", href: "https://resend.com/legal/privacy-policy" },
     { label: "Centrul Național pentru Protecția Datelor cu Caracter Personal", href: "https://datepersonale.md/" },
     { label: "Politica de confidențialitate Supabase", href: "https://supabase.com/privacy" },
     { label: "Politica de confidențialitate Google", href: "https://policies.google.com/privacy" },
@@ -32,6 +35,8 @@ const sharedLinks = {
     { label: "Proiectul InfoQuest pe GitHub", href: "https://github.com/Mefist89/infoquest-cahul" },
   ],
   ru: [
+    { label: `Связаться с нами: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
+    { label: "Политика конфиденциальности Resend", href: "https://resend.com/legal/privacy-policy" },
     { label: "Национальный центр защиты персональных данных Молдовы", href: "https://datepersonale.md/" },
     { label: "Политика конфиденциальности Supabase", href: "https://supabase.com/privacy" },
     { label: "Политика конфиденциальности Google", href: "https://policies.google.com/privacy" },
@@ -47,7 +52,7 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
     privacy: {
       title: "Politica de confidențialitate",
       eyebrow: "InfoQuest · Protecția datelor",
-      updated: "Ultima actualizare: 9 august 2026",
+      updated: "Ultima actualizare: 13 decembrie 2026",
       summary:
         "Această politică explică, într-un limbaj clar, ce informații pot fi prelucrate când folosești InfoQuest și ce control ai asupra lor.",
       backHome: "Înapoi la pagina principală",
@@ -130,7 +135,9 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
           title: "9. Securitate, modificări și contact",
           paragraphs: [
             "Aplicăm principiul minimizării datelor și evităm colectarea datelor care nu sunt necesare. Nicio metodă tehnică nu poate garanta securitate absolută.",
-            "Putem actualiza această politică atunci când se schimbă funcțiile proiectului sau cerințele legale. Pentru întrebări tehnice sau privind confidențialitatea, contactează echipa prin depozitul public GitHub al proiectului, fără a publica acolo date sensibile.",
+            `Pentru întrebări tehnice sau privind confidențialitatea, scrie la ${CONTACT_EMAIL} sau folosește formularul „Scrie-ne” din subsolul site-ului.`,
+            "Formularul transmite numele, adresa de e-mail și mesajul prin Resend către căsuța Gmail a echipei, pentru a răspunde solicitării. Mesajele nu sunt salvate în baza de date a jocului. Pentru limitarea abuzurilor se folosește temporar o amprentă nereversibilă a adresei IP; conținutul mesajului nu este inclus în jurnalele aplicației. Resend și Google prelucrează aceste date conform propriilor politici de confidențialitate.",
+            "Putem actualiza această politică atunci când se schimbă funcțiile proiectului sau cerințele legale.",
           ],
         },
       ],
@@ -142,7 +149,7 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
     terms: {
       title: "Termeni și condiții",
       eyebrow: "InfoQuest · Reguli de utilizare",
-      updated: "Ultima actualizare: 9 august 2026",
+      updated: "Ultima actualizare: 13 decembrie 2026",
       summary:
         "Acești termeni stabilesc regulile de folosire a prototipului educațional InfoQuest.",
       backHome: "Înapoi la pagina principală",
@@ -206,12 +213,13 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
           title: "9. Modificări, lege aplicabilă și contact",
           paragraphs: [
             "Putem actualiza acești termeni pe măsură ce proiectul evoluează. Versiunea nouă va indica data ultimei actualizări.",
-            "Termenii sunt interpretați conform legislației Republicii Moldova. Pentru întrebări despre proiect, folosește depozitul public GitHub și nu publica informații sensibile.",
+            `Termenii sunt interpretați conform legislației Republicii Moldova. Pentru întrebări despre proiect, scrie la ${CONTACT_EMAIL} sau folosește formularul „Scrie-ne” din subsolul site-ului.`,
           ],
         },
       ],
       linksTitle: "Informații suplimentare",
       links: [
+        { label: `Contact: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
         { label: "Proiectul InfoQuest pe GitHub", href: "https://github.com/Mefist89/infoquest-cahul" },
         { label: "Politica de confidențialitate", href: "/ro/privacy" },
       ],
@@ -235,6 +243,7 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
       ],
       linksTitle: "Informații suplimentare",
       links: [
+        { label: `Contact: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
         { label: "Hackathonul Regional pentru Coeziune Socială și Reziliență Informațională", href: "https://ecou.md/blog/sase-echipe-sase-solutii-digitale-si-o-regiune-conectata-prin-idei-rezultatele-primului-hackathon-regional-organizat-de-asociatia-ecou" },
         { label: "Proiectul „AI fără granițe” (BREN II), implementat de Asociația ECOU", href: "https://ecou.md/project/ai-fara-granite-tineri-si-femei-din-comunitati-diverse-conecteaza-moldova-prin-inovatie" },
       ],
@@ -246,7 +255,7 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
     privacy: {
       title: "Политика конфиденциальности",
       eyebrow: "InfoQuest · Защита данных",
-      updated: "Последнее обновление: 9 августа 2026 года",
+      updated: "Последнее обновление: 13 декабря 2026 года",
       summary:
         "Эта политика простым языком объясняет, какие сведения могут обрабатываться при использовании InfoQuest и как пользователь может ими управлять.",
       backHome: "Вернуться на главную",
@@ -329,7 +338,9 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
           title: "9. Безопасность, изменения и связь",
           paragraphs: [
             "Мы придерживаемся принципа минимизации и не собираем сведения, которые не нужны для работы прототипа. Ни один технический метод не гарантирует абсолютную безопасность.",
-            "Политика может обновляться при изменении функций или законодательства. По техническим вопросам и вопросам конфиденциальности свяжитесь с командой через публичный GitHub-репозиторий проекта, не публикуя там чувствительные данные.",
+            `По техническим вопросам и вопросам конфиденциальности напишите на ${CONTACT_EMAIL} или воспользуйтесь формой «Написать нам» внизу сайта.`,
+            "Форма передаёт имя, почту и сообщение через Resend в почтовый ящик команды Gmail для ответа на обращение. Сообщения не сохраняются в игровой базе данных. Для ограничения злоупотреблений временно используется необратимый отпечаток IP-адреса; содержимое сообщения не записывается в журналы приложения. Resend и Google обрабатывают эти данные согласно собственным политикам конфиденциальности.",
+            "Политика может обновляться при изменении функций или законодательства.",
           ],
         },
       ],
@@ -341,7 +352,7 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
     terms: {
       title: "Условия использования",
       eyebrow: "InfoQuest · Правила использования",
-      updated: "Последнее обновление: 9 августа 2026 года",
+      updated: "Последнее обновление: 13 декабря 2026 года",
       summary: "Эти условия определяют правила использования образовательного прототипа InfoQuest.",
       backHome: "Вернуться на главную",
       sections: [
@@ -404,12 +415,13 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
           title: "9. Изменения, применимое право и связь",
           paragraphs: [
             "Условия могут обновляться по мере развития проекта. Новая версия будет содержать актуальную дату обновления.",
-            "Условия толкуются по законодательству Республики Молдова. По вопросам проекта используйте публичный GitHub-репозиторий и не публикуйте чувствительную информацию.",
+            `Условия толкуются по законодательству Республики Молдова. По вопросам проекта напишите на ${CONTACT_EMAIL} или воспользуйтесь формой «Написать нам» внизу сайта.`,
           ],
         },
       ],
       linksTitle: "Дополнительная информация",
       links: [
+        { label: `Связаться с нами: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
         { label: "Проект InfoQuest на GitHub", href: "https://github.com/Mefist89/infoquest-cahul" },
         { label: "Политика конфиденциальности", href: "/ru/privacy" },
       ],
@@ -433,6 +445,7 @@ export const legalContent: Record<LegalLocale, Record<LegalKind, LegalDocument>>
       ],
       linksTitle: "Подробнее",
       links: [
+        { label: `Связаться с нами: ${CONTACT_EMAIL}`, href: `mailto:${CONTACT_EMAIL}` },
         { label: "Региональный хакатон за социальную сплочённость и информационную устойчивость", href: "https://ecou.md/blog/sase-echipe-sase-solutii-digitale-si-o-regiune-conectata-prin-idei-rezultatele-primului-hackathon-regional-organizat-de-asociatia-ecou" },
         { label: "Проект «AI fără granițe» (BREN II), который реализует Ассоциация ECOU", href: "https://ecou.md/project/ai-fara-granite-tineri-si-femei-din-comunitati-diverse-conecteaza-moldova-prin-inovatie" },
       ],
