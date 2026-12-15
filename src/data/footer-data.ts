@@ -27,7 +27,7 @@ export const footerStrings = {
     fundingNoticeLabel: "Despre finanțarea proiectului",
     // Official ECOU donor disclaimer (11.12.2026): keep the wording unchanged.
     footerDisclaimer:
-      "Acest website a fost elaborat în cadrul proiectului „AI fără granițe: Tineri și femei din comunități diverse conectează Moldova prin inovație”, implementat de Asociația pentru Combaterea Izolării Informaționale „ECOU”, finanțat printr-un grant oferit de Institutul de Raportare despre Război și Pace (IWPR) cu sprijinul Guvernului Regatului Unit. Opiniile, constatările și concluziile aparțin autorilor și nu reflectă neapărat pe cele ale IWPR sau ale Guvernului Regatului Unit.",
+      "Acest website a fost elaborat în cadrul proiectului „AI fără granițe: Tineri și femei din comunități diverse conectează Moldova prin inovație”, implementat de Asociația pentru Combaterea Izolării Informaționale „ECOU”, finanțat printr-un grant oferit de Institutul de Raportare despre Război și Pace (IWPR) cu sprijinul Guvernului Regatului Unit. Opiniile, constatările și concluziile aparțin autorilor și nu reflectă neapărat pe cele ale IWPR sau ale Guvernului Regatului Unit. Asociația „ECOU”, IWPR și Guvernul Regatului Unit nu poartă răspundere pentru informațiile publicate pe acest site; responsabilitatea pentru conținut revine echipei care administrează platforma.",
   },
   ru: {
     teamLogo: "Логотип команды",
@@ -49,7 +49,7 @@ export const footerStrings = {
     fundingNoticeOk: "Понятно",
     fundingNoticeLabel: "О финансировании проекта",
     footerDisclaimer:
-      "Этот сайт создан в рамках проекта «AI fără granițe: Tineri și femei din comunități diverse conectează Moldova prin inovație», который реализует Ассоциация по борьбе с информационной изоляцией «ECOU» на средства гранта Института по освещению войны и мира (IWPR) при поддержке Правительства Соединённого Королевства. Мнения, выводы и заключения принадлежат авторам и не обязательно отражают позицию IWPR или Правительства Соединённого Королевства.",
+      "Этот сайт создан в рамках проекта «AI fără granițe: Tineri și femei din comunități diverse conectează Moldova prin inovație», который реализует Ассоциация по борьбе с информационной изоляцией «ECOU» на средства гранта Института по освещению войны и мира (IWPR) при поддержке Правительства Соединённого Королевства. Мнения, выводы и заключения принадлежат авторам и не обязательно отражают позицию IWPR или Правительства Соединённого Королевства. Ассоциация «ECOU», IWPR и Правительство Соединённого Королевства не несут ответственности за информацию, размещённую на этом сайте; ответственность за её содержание несёт команда, которая ведёт платформу.",
   },
 } as const;
 
